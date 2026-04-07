@@ -19,6 +19,7 @@ AM_INIT_AUTOMAKE(no-define)
 
 dnl Checks for programs.
 AC_PROG_CXX
+AC_PROG_OBJCXX
 
 dnl Initialize libtool.
 AC_LIBTOOL_WIN32_DLL
@@ -33,7 +34,11 @@ AC_PATH_XTRA
 AH_TEMPLATE(C_USE_SDL,[Define to use SDL library])
 AC_ARG_ENABLE(sdl,AC_HELP_STRING([--disable-sdl],[Disable SDL support]),,enable_sdl=yes)
 
-dnl Check for SDL
+dnl Check for SDL (skip on macOS — we use the native NSOpenGL backend)
+case "$host" in
+    *darwin*) enable_sdl=no ;;
+esac
+
 if test x$enable_sdl != xno ; then
     SDL_VERSION=1.2.0
     AM_PATH_SDL($SDL_VERSION,
@@ -57,6 +62,9 @@ case "$target_cpu" in
     AC_DEFINE(HAVE_MMX,1)
     AC_MSG_RESULT(x86-64 bit compatible)
   ;;
+  aarch64 | arm64)
+    AC_MSG_RESULT(arm64 compatible)
+  ;;
   i?86)
     AC_DEFINE(HAVE_MMX,1)
     AC_MSG_RESULT(x86 compatible)
@@ -68,18 +76,25 @@ case "$target_cpu" in
   ;;
 esac
 
+dnl Detect macOS for conditional build
+case "$host" in
+    *darwin*) build_macos=yes ;;
+    *)        build_macos=no  ;;
+esac
+AM_CONDITIONAL([IS_MACOS], [test x$build_macos = xyes])
+
 dnl OS flag define test
 osflag=""
 case "$host" in
-    *cygwin* | *mingw32*) 
+    *cygwin* | *mingw32*)
         CXXFLAGS="$CXXFLAGS -DWIN32 -I\$(top_srcdir)/platform/windows"
         LIBS="$LIBS -luser32 -lgdi32 -lopengl32 -lglu32"
         DLLFLAGS="-avoid-version -Wc,-def -Wc,$srcdir/Glide2x.def"
         ;;
     *darwin*)
-        osflag="__linux__"
-        CXXFLAGS="$CXXFLAGS -D__unix__ -D$osflag -I\$(top_srcdir)/platform/linux"
-        LIBS="$LIBS -Wl,-framework,OpenGL"
+        osflag="__APPLE__"
+        CXXFLAGS="$CXXFLAGS -D__unix__ -D$osflag -I\$(top_srcdir)/platform/macos -I\$(top_srcdir)/platform"
+        LIBS="$LIBS -Wl,-framework,OpenGL -Wl,-framework,AppKit -Wl,-framework,Foundation -Wl,-framework,QuartzCore"
         ;;
     *freebsd*)
         ;;
@@ -111,6 +126,7 @@ AC_OUTPUT(
 Makefile \
 platform/Makefile \
 platform/linux/Makefile \
+platform/macos/Makefile \
 platform/sdl/Makefile \
 platform/windows/Makefile \
 )

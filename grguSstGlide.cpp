@@ -410,13 +410,10 @@ grSstWinOpen(   FxU hwnd,
     // Show the splash screen? (code copied from the linux driver src)
     if (InternalConfig.NoSplash == false)
     {
-        grSplash(0.0f, 0.0f, 
+        grSplash(0.0f, 0.0f,
             static_cast<float>(Glide.WindowWidth),
             static_cast<float>(Glide.WindowHeight),
             0);
-        // The splash screen is displayed once, and because the
-        // internal config is reinitialised each time grWinOpen()
-        // is called, the value must be reset in the user config
         InternalConfig.NoSplash = true;
     }
 
@@ -475,14 +472,26 @@ grSstWinClose( void )
     GlideMsg( OGL_LOG_SEPARATE );
 #endif
 
+    // Present the final frame (demos that never call grBufferSwap need this).
+    {
+        extern void PresentFrame( void );
+        PresentFrame( );
+        // Hold the window open briefly so the user can see the final frame.
+        // Use a helper that pumps the NSRunLoop so the Metal compositor can
+        // actually render the frame — sleep() would block the runloop.
+        extern void HoldFrameVisible( double seconds );
+        HoldFrameVisible( 3.0 );
+    }
+
     Textures->Clear( );
 
-    FinaliseOpenGLWindow( );
-
+    // GL cleanup must happen while the context is still current.
     glDeleteTextures(1, &Glide.LFBTexture);
     delete[] Glide.SrcBuffer.Address;
     delete[] Glide.DstBuffer.Address;
     delete[] OpenGL.tmpBuf;
+
+    FinaliseOpenGLWindow( );
 }
 
 //*************************************************
@@ -531,7 +540,6 @@ grSstScreenHeight( void )
 #ifdef OGL_DONE
     GlideMsg( "grSstScreenHeight()\n" );
 #endif
-
     return Glide.WindowHeight;
 }
 
@@ -544,7 +552,6 @@ grSstScreenWidth( void )
 #ifdef OGL_DONE
     GlideMsg( "grSstScreenWidth()\n" );
 #endif
-
     return Glide.WindowWidth;
 }
 
@@ -617,7 +624,7 @@ grSstVideoLine( void )
 }
 
 //*************************************************
-FX_ENTRY FxBool FX_CALL 
+FX_ENTRY FxBool FX_CALL
 grSstVRetraceOn( void )
 {
 #ifdef OGL_NOTDONE
@@ -628,31 +635,31 @@ grSstVRetraceOn( void )
 }
 
 //*************************************************
-FX_ENTRY FxBool FX_CALL 
+FX_ENTRY FxBool FX_CALL
 grSstIsBusy( void )
-{ 
+{
 #ifdef OGL_NOTDONE
-    GlideMsg( "grSstIsBusy( )\n" ); 
+    GlideMsg( "grSstIsBusy( )\n" );
 #endif
 
-    return FXFALSE; 
+    return FXFALSE;
 }
 
 //*************************************************
 FX_ENTRY FxBool FX_CALL
 grSstControl( FxU32 code )
-{ 
+{
 #ifdef OGL_NOTDONE
-    GlideMsg( "grSstControl( %lu )\n", code ); 
+    GlideMsg( "grSstControl( %lu )\n", code );
 #endif
 
-    return GR_CONTROL_ACTIVATE; 
+    return FXTRUE;
 }
 
 //*************************************************
 FX_ENTRY FxBool FX_CALL
 grSstControlMode( GrControl_t mode )
-{ 
+{
 #ifdef OGL_NOTDONE
     GlideMsg( "grSstControlMode( %d )\n", mode );
 #endif
@@ -674,7 +681,7 @@ grSstControlMode( GrControl_t mode )
 //*************************************************
 //* Return the Value of the graphics status register
 //*************************************************
-FX_ENTRY FxU32 FX_CALL 
+FX_ENTRY FxU32 FX_CALL
 grSstStatus( void )
 {
 #ifdef OGL_PARTDONE

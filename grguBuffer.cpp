@@ -32,16 +32,16 @@ grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth )
 #endif
 
     static GrColor_t    old_color = 0;
-    static float        BR = 0.0f, 
-                        BG = 0.0f, 
-                        BB = 0.0f, 
+    static float        BR = 0.0f,
+                        BG = 0.0f,
+                        BB = 0.0f,
                         BA = 0.0f;
     static unsigned int Bits;
-    
+
     Bits = 0;
-    
+
     RenderDrawTriangles( );
-    
+
     if ( OpenGL.ColorMask )
     {
         Bits = GL_COLOR_BUFFER_BIT;
@@ -52,7 +52,7 @@ grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth )
         }
         glClearColor( BR, BG, BB, BA );
     }
-    
+
     if ( Glide.State.DepthBufferWritting )
     {
         glClearDepth( depth * D1OVER65535 );
@@ -87,6 +87,11 @@ grBufferSwap( int swap_interval )
 
     RenderDrawTriangles( );
     glFlush( );
+
+    {
+        extern void PresentFrame( void );
+        PresentFrame( );
+    }
 
 #ifdef OGL_DEBUG
     static float    Temp = 1.0f;

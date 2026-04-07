@@ -1,0 +1,391 @@
+EXPORTS
+    grAADrawLine = _grAADrawLine@8
+    grAADrawLine@8 = _grAADrawLine@8
+    _grAADrawLine@8
+    grAADrawPoint = _grAADrawPoint@4
+    grAADrawPoint@4 = _grAADrawPoint@4
+    _grAADrawPoint@4
+    grAADrawPolygon = _grAADrawPolygon@12
+    grAADrawPolygon@12 = _grAADrawPolygon@12
+    _grAADrawPolygon@12
+    grAADrawPolygonVertexList = _grAADrawPolygonVertexList@8
+    grAADrawPolygonVertexList@8 = _grAADrawPolygonVertexList@8
+    _grAADrawPolygonVertexList@8
+    grAADrawTriangle = _grAADrawTriangle@24
+    grAADrawTriangle@24 = _grAADrawTriangle@24
+    _grAADrawTriangle@24
+    grAlphaBlendFunction = _grAlphaBlendFunction@16
+    grAlphaBlendFunction@16 = _grAlphaBlendFunction@16
+    _grAlphaBlendFunction@16
+    grAlphaCombine = _grAlphaCombine@20
+    grAlphaCombine@20 = _grAlphaCombine@20
+    _grAlphaCombine@20
+    grAlphaControlsITRGBLighting = _grAlphaControlsITRGBLighting@4
+    grAlphaControlsITRGBLighting@4 = _grAlphaControlsITRGBLighting@4
+    _grAlphaControlsITRGBLighting@4
+    grAlphaTestFunction = _grAlphaTestFunction@4
+    grAlphaTestFunction@4 = _grAlphaTestFunction@4
+    _grAlphaTestFunction@4
+    grAlphaTestReferenceValue = _grAlphaTestReferenceValue@4
+    grAlphaTestReferenceValue@4 = _grAlphaTestReferenceValue@4
+    _grAlphaTestReferenceValue@4
+    grBufferClear = _grBufferClear@12
+    grBufferClear@12 = _grBufferClear@12
+    _grBufferClear@12
+    grBufferNumPending = _grBufferNumPending@0
+    grBufferNumPending@0 = _grBufferNumPending@0
+    _grBufferNumPending@0
+    grBufferSwap = _grBufferSwap@4
+    grBufferSwap@4 = _grBufferSwap@4
+    _grBufferSwap@4
+    grCheckForRoom = _grCheckForRoom@4
+    grCheckForRoom@4 = _grCheckForRoom@4
+    _grCheckForRoom@4
+    grChromakeyMode = _grChromakeyMode@4
+    grChromakeyMode@4 = _grChromakeyMode@4
+    _grChromakeyMode@4
+    grChromakeyValue = _grChromakeyValue@4
+    grChromakeyValue@4 = _grChromakeyValue@4
+    _grChromakeyValue@4
+    grClipWindow = _grClipWindow@16
+    grClipWindow@16 = _grClipWindow@16
+    _grClipWindow@16
+    grColorCombine = _grColorCombine@20
+    grColorCombine@20 = _grColorCombine@20
+    _grColorCombine@20
+    grColorMask = _grColorMask@8
+    grColorMask@8 = _grColorMask@8
+    _grColorMask@8
+    grConstantColorValue = _grConstantColorValue@416
+    grConstantColorValue@416 = _grConstantColorValue@416
+    _grConstantColorValue@416
+    grConstantColorValue = _grConstantColorValue@4
+    grConstantColorValue@4 = _grConstantColorValue@4
+    _grConstantColorValue@4
+    grCullMode = _grCullMode@4
+    grCullMode@4 = _grCullMode@4
+    _grCullMode@4
+    grDepthBiasLevel = _grDepthBiasLevel@4
+    grDepthBiasLevel@4 = _grDepthBiasLevel@4
+    _grDepthBiasLevel@4
+    grDepthBufferFunction = _grDepthBufferFunction@4
+    grDepthBufferFunction@4 = _grDepthBufferFunction@4
+    _grDepthBufferFunction@4
+    grDepthBufferMode = _grDepthBufferMode@4
+    grDepthBufferMode@4 = _grDepthBufferMode@4
+    _grDepthBufferMode@4
+    grDepthMask = _grDepthMask@4
+    grDepthMask@4 = _grDepthMask@4
+    _grDepthMask@4
+    grDisableAllEffects = _grDisableAllEffects@0
+    grDisableAllEffects@0 = _grDisableAllEffects@0
+    _grDisableAllEffects@0
+    grDitherMode = _grDitherMode@4
+    grDitherMode@4 = _grDitherMode@4
+    _grDitherMode@4
+    grDrawLine = _grDrawLine@8
+    grDrawLine@8 = _grDrawLine@8
+    _grDrawLine@8
+    grDrawPlanarPolygon = _grDrawPlanarPolygon@12
+    grDrawPlanarPolygon@12 = _grDrawPlanarPolygon@12
+    _grDrawPlanarPolygon@12
+    grDrawPlanarPolygonVertexList = _grDrawPlanarPolygonVertexList@8
+    grDrawPlanarPolygonVertexList@8 = _grDrawPlanarPolygonVertexList@8
+    _grDrawPlanarPolygonVertexList@8
+    grDrawPoint = _grDrawPoint@4
+    grDrawPoint@4 = _grDrawPoint@4
+    _grDrawPoint@4
+    grDrawPolygon = _grDrawPolygon@12
+    grDrawPolygon@12 = _grDrawPolygon@12
+    _grDrawPolygon@12
+    grDrawPolygonVertexList = _grDrawPolygonVertexList@8
+    grDrawPolygonVertexList@8 = _grDrawPolygonVertexList@8
+    _grDrawPolygonVertexList@8
+    grDrawTriangle = _grDrawTriangle@12
+    grDrawTriangle@12 = _grDrawTriangle@12
+    _grDrawTriangle@12
+    grErrorSetCallback = _grErrorSetCallback@4
+    grErrorSetCallback@4 = _grErrorSetCallback@4
+    _grErrorSetCallback@4
+    grFogColorValue = _grFogColorValue@4
+    grFogColorValue@4 = _grFogColorValue@4
+    _grFogColorValue@4
+    grFogMode = _grFogMode@4
+    grFogMode@4 = _grFogMode@4
+    _grFogMode@4
+    grFogTable = _grFogTable@4
+    grFogTable@4 = _grFogTable@4
+    _grFogTable@4
+    grGammaCorrectionValue = _grGammaCorrectionValue@4
+    grGammaCorrectionValue@4 = _grGammaCorrectionValue@4
+    _grGammaCorrectionValue@4
+    grGlideGetState = _grGlideGetState@4
+    grGlideGetState@4 = _grGlideGetState@4
+    _grGlideGetState@4
+    grGlideGetVersion = _grGlideGetVersion@4
+    grGlideGetVersion@4 = _grGlideGetVersion@4
+    _grGlideGetVersion@4
+    grGlideInit = _grGlideInit@0
+    grGlideInit@0 = _grGlideInit@0
+    _grGlideInit@0
+    grGlideSetState = _grGlideSetState@4
+    grGlideSetState@4 = _grGlideSetState@4
+    _grGlideSetState@4
+    grGlideShamelessPlug = _grGlideShamelessPlug@4
+    grGlideShamelessPlug@4 = _grGlideShamelessPlug@4
+    _grGlideShamelessPlug@4
+    grGlideShutdown = _grGlideShutdown@0
+    grGlideShutdown@0 = _grGlideShutdown@0
+    _grGlideShutdown@0
+    grHints = _grHints@8
+    grHints@8 = _grHints@8
+    _grHints@8
+    grLfbConstantAlpha = _grLfbConstantAlpha@4
+    grLfbConstantAlpha@4 = _grLfbConstantAlpha@4
+    _grLfbConstantAlpha@4
+    grLfbConstantDepth = _grLfbConstantDepth@4
+    grLfbConstantDepth@4 = _grLfbConstantDepth@4
+    _grLfbConstantDepth@4
+    grLfbLock = _grLfbLock@24
+    grLfbLock@24 = _grLfbLock@24
+    _grLfbLock@24
+    grLfbReadRegion = _grLfbReadRegion@28
+    grLfbReadRegion@28 = _grLfbReadRegion@28
+    _grLfbReadRegion@28
+    grLfbUnlock = _grLfbUnlock@8
+    grLfbUnlock@8 = _grLfbUnlock@8
+    _grLfbUnlock@8
+    grLfbWriteColorFormat = _grLfbWriteColorFormat@4
+    grLfbWriteColorFormat@4 = _grLfbWriteColorFormat@4
+    _grLfbWriteColorFormat@4
+    grLfbWriteColorSwizzle = _grLfbWriteColorSwizzle@8
+    grLfbWriteColorSwizzle@8 = _grLfbWriteColorSwizzle@8
+    _grLfbWriteColorSwizzle@8
+    grLfbWriteRegion = _grLfbWriteRegion@32
+    grLfbWriteRegion@32 = _grLfbWriteRegion@32
+    _grLfbWriteRegion@32
+    grRenderBuffer = _grRenderBuffer@4
+    grRenderBuffer@4 = _grRenderBuffer@4
+    _grRenderBuffer@4
+    grResetTriStats = _grResetTriStats@0
+    grResetTriStats@0 = _grResetTriStats@0
+    _grResetTriStats@0
+    grSplash = _grSplash@20
+    grSplash@20 = _grSplash@20
+    _grSplash@20
+    grSstConfigPipeline = _grSstConfigPipeline@12
+    grSstConfigPipeline@12 = _grSstConfigPipeline@12
+    _grSstConfigPipeline@12
+    grSstControl = _grSstControl@4
+    grSstControl@4 = _grSstControl@4
+    _grSstControl@4
+    grSstIdle = _grSstIdle@0
+    grSstIdle@0 = _grSstIdle@0
+    _grSstIdle@0
+    grSstIsBusy = _grSstIsBusy@0
+    grSstIsBusy@0 = _grSstIsBusy@0
+    _grSstIsBusy@0
+    grSstOrigin = _grSstOrigin@4
+    grSstOrigin@4 = _grSstOrigin@4
+    _grSstOrigin@4
+    grSstPerfStats = _grSstPerfStats@4
+    grSstPerfStats@4 = _grSstPerfStats@4
+    _grSstPerfStats@4
+    grSstQueryBoards = _grSstQueryBoards@4
+    grSstQueryBoards@4 = _grSstQueryBoards@4
+    _grSstQueryBoards@4
+    grSstQueryHardware = _grSstQueryHardware@4
+    grSstQueryHardware@4 = _grSstQueryHardware@4
+    _grSstQueryHardware@4
+    grSstResetPerfStats = _grSstResetPerfStats@0
+    grSstResetPerfStats@0 = _grSstResetPerfStats@0
+    _grSstResetPerfStats@0
+    grSstScreenHeight = _grSstScreenHeight@0
+    grSstScreenHeight@0 = _grSstScreenHeight@0
+    _grSstScreenHeight@0
+    grSstScreenWidth = _grSstScreenWidth@0
+    grSstScreenWidth@0 = _grSstScreenWidth@0
+    _grSstScreenWidth@0
+    grSstSelect = _grSstSelect@4
+    grSstSelect@4 = _grSstSelect@4
+    _grSstSelect@4
+    grSstStatus = _grSstStatus@0
+    grSstStatus@0 = _grSstStatus@0
+    _grSstStatus@0
+    grSstVRetraceOn = _grSstVRetraceOn@0
+    grSstVRetraceOn@0 = _grSstVRetraceOn@0
+    _grSstVRetraceOn@0
+    grSstVidMode = _grSstVidMode@8
+    grSstVidMode@8 = _grSstVidMode@8
+    _grSstVidMode@8
+    grSstVideoLine = _grSstVideoLine@0
+    grSstVideoLine@0 = _grSstVideoLine@0
+    _grSstVideoLine@0
+    grSstWinClose = _grSstWinClose@0
+    grSstWinClose@0 = _grSstWinClose@0
+    _grSstWinClose@0
+    grSstWinOpen = _grSstWinOpen@28
+    grSstWinOpen@28 = _grSstWinOpen@28
+    _grSstWinOpen@28
+    grTexCalcMemRequired = _grTexCalcMemRequired@16
+    grTexCalcMemRequired@16 = _grTexCalcMemRequired@16
+    _grTexCalcMemRequired@16
+    grTexClampMode = _grTexClampMode@12
+    grTexClampMode@12 = _grTexClampMode@12
+    _grTexClampMode@12
+    grTexCombine = _grTexCombine@28
+    grTexCombine@28 = _grTexCombine@28
+    _grTexCombine@28
+    grTexCombineFunction = _grTexCombineFunction@8
+    grTexCombineFunction@8 = _grTexCombineFunction@8
+    _grTexCombineFunction@8
+    grTexDetailControl = _grTexDetailControl@16
+    grTexDetailControl@16 = _grTexDetailControl@16
+    _grTexDetailControl@16
+    grTexDownloadMipMap = _grTexDownloadMipMap@16
+    grTexDownloadMipMap@16 = _grTexDownloadMipMap@16
+    _grTexDownloadMipMap@16
+    grTexDownloadMipMapLevel = _grTexDownloadMipMapLevel@32
+    grTexDownloadMipMapLevel@32 = _grTexDownloadMipMapLevel@32
+    _grTexDownloadMipMapLevel@32
+    grTexDownloadMipMapLevelPartial = _grTexDownloadMipMapLevelPartial@40
+    grTexDownloadMipMapLevelPartial@40 = _grTexDownloadMipMapLevelPartial@40
+    _grTexDownloadMipMapLevelPartial@40
+    grTexDownloadTable = _grTexDownloadTable@12
+    grTexDownloadTable@12 = _grTexDownloadTable@12
+    _grTexDownloadTable@12
+    grTexDownloadTablePartial = _grTexDownloadTablePartial@20
+    grTexDownloadTablePartial@20 = _grTexDownloadTablePartial@20
+    _grTexDownloadTablePartial@20
+    grTexFilterMode = _grTexFilterMode@12
+    grTexFilterMode@12 = _grTexFilterMode@12
+    _grTexFilterMode@12
+    grTexLodBiasValue = _grTexLodBiasValue@8
+    grTexLodBiasValue@8 = _grTexLodBiasValue@8
+    _grTexLodBiasValue@8
+    grTexMaxAddress = _grTexMaxAddress@4
+    grTexMaxAddress@4 = _grTexMaxAddress@4
+    _grTexMaxAddress@4
+    grTexMinAddress = _grTexMinAddress@4
+    grTexMinAddress@4 = _grTexMinAddress@4
+    _grTexMinAddress@4
+    grTexMipMapMode = _grTexMipMapMode@12
+    grTexMipMapMode@12 = _grTexMipMapMode@12
+    _grTexMipMapMode@12
+    grTexMultibase = _grTexMultibase@8
+    grTexMultibase@8 = _grTexMultibase@8
+    _grTexMultibase@8
+    grTexMultibaseAddress = _grTexMultibaseAddress@20
+    grTexMultibaseAddress@20 = _grTexMultibaseAddress@20
+    _grTexMultibaseAddress@20
+    grTexNCCTable = _grTexNCCTable@8
+    grTexNCCTable@8 = _grTexNCCTable@8
+    _grTexNCCTable@8
+    grTexSource = _grTexSource@16
+    grTexSource@16 = _grTexSource@16
+    _grTexSource@16
+    grTexTextureMemRequired = _grTexTextureMemRequired@8
+    grTexTextureMemRequired@8 = _grTexTextureMemRequired@8
+    _grTexTextureMemRequired@8
+    grTriStats = _grTriStats@8
+    grTriStats@8 = _grTriStats@8
+    _grTriStats@8
+    gu3dfGetInfo = _gu3dfGetInfo@8
+    gu3dfGetInfo@8 = _gu3dfGetInfo@8
+    _gu3dfGetInfo@8
+    gu3dfLoad = _gu3dfLoad@8
+    gu3dfLoad@8 = _gu3dfLoad@8
+    _gu3dfLoad@8
+    guAADrawTriangleWithClip = _guAADrawTriangleWithClip@12
+    guAADrawTriangleWithClip@12 = _guAADrawTriangleWithClip@12
+    _guAADrawTriangleWithClip@12
+    guAlphaSource = _guAlphaSource@4
+    guAlphaSource@4 = _guAlphaSource@4
+    _guAlphaSource@4
+    guColorCombineFunction = _guColorCombineFunction@4
+    guColorCombineFunction@4 = _guColorCombineFunction@4
+    _guColorCombineFunction@4
+    guDrawPolygonVertexListWithClip = _guDrawPolygonVertexListWithClip@8
+    guDrawPolygonVertexListWithClip@8 = _guDrawPolygonVertexListWithClip@8
+    _guDrawPolygonVertexListWithClip@8
+    guDrawTriangleWithClip = _guDrawTriangleWithClip@12
+    guDrawTriangleWithClip@12 = _guDrawTriangleWithClip@12
+    _guDrawTriangleWithClip@12
+    guEncodeRLE = _guEncodeRLE@1616
+    guEncodeRLE@1616 = _guEncodeRLE@1616
+    _guEncodeRLE@1616
+    guEndianSwapBytes = _guEndianSwapBytes@4
+    guEndianSwapBytes@4 = _guEndianSwapBytes@4
+    _guEndianSwapBytes@4
+    guEndianSwapWords = _guEndianSwapWords@4
+    guEndianSwapWords@4 = _guEndianSwapWords@4
+    _guEndianSwapWords@4
+    guFogGenerateExp = _guFogGenerateExp@28
+    guFogGenerateExp@28 = _guFogGenerateExp@28
+    _guFogGenerateExp@28
+    guFogGenerateExp = _guFogGenerateExp@8
+    guFogGenerateExp@8 = _guFogGenerateExp@8
+    _guFogGenerateExp@8
+    guFogGenerateLinear = _guFogGenerateLinear@12
+    guFogGenerateLinear@12 = _guFogGenerateLinear@12
+    _guFogGenerateLinear@12
+    guFogTableIndexToW = _guFogTableIndexToW@4
+    guFogTableIndexToW@4 = _guFogTableIndexToW@4
+    _guFogTableIndexToW@4
+    guMPDrawTriangle = _guMPDrawTriangle@12
+    guMPDrawTriangle@12 = _guMPDrawTriangle@12
+    _guMPDrawTriangle@12
+    guMPInit = _guMPInit@0
+    guMPInit@0 = _guMPInit@0
+    _guMPInit@0
+    guMPTexCombineFunction = _guMPTexCombineFunction@4
+    guMPTexCombineFunction@4 = _guMPTexCombineFunction@4
+    _guMPTexCombineFunction@4
+    guMPTexSource = _guMPTexSource@8
+    guMPTexSource@8 = _guMPTexSource@8
+    _guMPTexSource@8
+    guMovieSetName = _guMovieSetName@4
+    guMovieSetName@4 = _guMovieSetName@4
+    _guMovieSetName@4
+    guMovieStart = _guMovieStart@0
+    guMovieStart@0 = _guMovieStart@0
+    _guMovieStart@0
+    guMovieStop = _guMovieStop@0
+    guMovieStop@0 = _guMovieStop@0
+    _guMovieStop@0
+    guTexAllocateMemory = _guTexAllocateMemory@60
+    guTexAllocateMemory@60 = _guTexAllocateMemory@60
+    _guTexAllocateMemory@60
+    guTexChangeAttributes = _guTexChangeAttributes@48
+    guTexChangeAttributes@48 = _guTexChangeAttributes@48
+    _guTexChangeAttributes@48
+    guTexCombineFunction = _guTexCombineFunction@8
+    guTexCombineFunction@8 = _guTexCombineFunction@8
+    _guTexCombineFunction@8
+    guTexCreateColorMipMap = _guTexCreateColorMipMap@0
+    guTexCreateColorMipMap@0 = _guTexCreateColorMipMap@0
+    _guTexCreateColorMipMap@0
+    guTexDownloadMipMap = _guTexDownloadMipMap@12
+    guTexDownloadMipMap@12 = _guTexDownloadMipMap@12
+    _guTexDownloadMipMap@12
+    guTexDownloadMipMapLevel = _guTexDownloadMipMapLevel@12
+    guTexDownloadMipMapLevel@12 = _guTexDownloadMipMapLevel@12
+    _guTexDownloadMipMapLevel@12
+    guTexGetCurrentMipMap = _guTexGetCurrentMipMap@4
+    guTexGetCurrentMipMap@4 = _guTexGetCurrentMipMap@4
+    _guTexGetCurrentMipMap@4
+    guTexGetMipMapInfo = _guTexGetMipMapInfo@4
+    guTexGetMipMapInfo@4 = _guTexGetMipMapInfo@4
+    _guTexGetMipMapInfo@4
+    guTexMemQueryAvail = _guTexMemQueryAvail@4
+    guTexMemQueryAvail@4 = _guTexMemQueryAvail@4
+    _guTexMemQueryAvail@4
+    guTexMemReset = _guTexMemReset@0
+    guTexMemReset@0 = _guTexMemReset@0
+    _guTexMemReset@0
+    guTexSource = _guTexSource@4
+    guTexSource@4 = _guTexSource@4
+    _guTexSource@4
+    ConvertAndDownloadRle = _ConvertAndDownloadRle@64
+    ConvertAndDownloadRle@64 = _ConvertAndDownloadRle@64
+    _ConvertAndDownloadRle@64

@@ -15,6 +15,10 @@
 #include "Glextensions.h"
 #include "PGTexture.h"
 
+// Forward declaration — avoid including platform/window.h here due to
+// OpenGL header guard interactions with the __glext_h_ trick.
+extern void PresentFrame(void);
+
 //**************************************************************
 // Defines
 //**************************************************************

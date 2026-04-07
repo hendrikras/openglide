@@ -21,9 +21,14 @@
 // Include proper OpenGL headers
 #ifdef C_USE_SDL
 #include "SDL_opengl.h"
-#elif defined(__MACOSX__)
+#elif defined(__APPLE__)
+// macOS: block the system glext.h (included transitively by gl.h) so that
+// OpenGLide's bundled glext.h — which provides the PFNGL function pointer
+// typedefs not present in Apple's glext.h — can be included later.
+#define __glext_h_
 #include <OpenGL/gl.h>	/* Header File For The OpenGL Library */
 #include <OpenGL/glu.h>	/* Header File For The GLU Library */
+#undef __glext_h_
 #else
 #include <GL/gl.h>
 #include <GL/glu.h>
@@ -39,5 +44,7 @@ bool SetScreenMode(int &xsize, int &ysize);
 void ResetScreenMode();
 
 void SwapBuffers();
+void PresentFrame();      // present back buffer immediately (vsync=0, non-blocking)
+void HoldFrameVisible( double seconds );  // pump runloop so compositor shows frame
 
 #endif

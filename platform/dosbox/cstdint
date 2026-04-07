@@ -1,0 +1,2 @@
+/* MinGW C-mode compatibility shim: map C++ <cstdint> to C <stdint.h> */
+#include <stdint.h>

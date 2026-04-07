@@ -57,3 +57,81 @@ A good way to test the functionality of your OpenGlide library is to download DO
 **To compile on macOS 11 (Big Sur):**
 
 I understand that these instructions should also work on Big Sur. If anyone experiences problems, please contact me by raising an issue. I have a report of the build working by using "sudo make install" for Step 4, and being sure to download the source code to the Desktop first.
+
+---
+
+## macOS arm64 (Apple Silicon) — DOSBox-X Glide passthrough
+
+This branch adds native arm64 support so DOSBox-X can use `libglide2x.dylib` for Glide
+passthrough on Apple Silicon Macs. No SDL is required; the library creates its own
+NSOpenGLContext window (Metal-backed on Apple Silicon).
+
+### Building libglide2x.dylib
+
+```bash
+./bootstrap
+./configure --host=aarch64-apple-darwin
+make
+```
+
+The output library is `.libs/libglide2x.0.dylib`. Copy it (or symlink) to the same
+directory as the DOSBox-X executable:
+
+```bash
+cp .libs/libglide2x.0.dylib /path/to/dosbox-x/libglide2x.dylib
+```
+
+Enable Glide in your DOSBox-X configuration (`dosbox-x.conf`):
+
+```ini
+[voodoo]
+voodoo_card=software
+glide=true
+```
+
+### Building GLIDE2X.DLL (Windows guest-side)
+
+The guest-side DLL (`platform/dosbox/glide2x.dll`) is a thin 32-bit Windows DLL that
+communicates with DOSBox-X via I/O port 0x600. It must be present inside the Win9x
+guest OS (e.g. placed in `C:\Windows\System\`) for Glide games to run.
+
+**Requirements:** `mingw-w64` with i686 target. On macOS with Homebrew:
+
+```bash
+brew install mingw-w64
+```
+
+**Build:**
+
+```bash
+MINGW_LIB=$(i686-w64-mingw32-gcc -print-file-name=crtbegin.o | xargs dirname)
+cd /path/to/openglide
+
+i686-w64-mingw32-gcc -m32 -DWIN32 -I. -I./platform/dosbox \
+    -c platform/dosbox/dll_entry.c   -o /tmp/dll_entry.o
+i686-w64-mingw32-gcc -m32 -DWIN32 -I. -I./platform/dosbox \
+    -c platform/dosbox/glidedll.c    -o /tmp/glidedll.o
+i686-w64-mingw32-gcc -m32 \
+    -c platform/dosbox/vsnprintf_stub.c -o /tmp/vsnprintf_stub.o
+i686-w64-mingw32-as --32 \
+    platform/dosbox/glide_exports.s  -o /tmp/glide_exports.o
+
+i686-w64-mingw32-gcc -shared -m32 -nostdlib \
+    $MINGW_LIB/crtbegin.o \
+    /tmp/dll_entry.o /tmp/glidedll.o /tmp/vsnprintf_stub.o /tmp/glide_exports.o \
+    $MINGW_LIB/crtend.o \
+    -Wl,--add-stdcall-alias \
+    -lmingw32 -lkernel32 -luser32 \
+    -o platform/dosbox/glide2x.dll
+```
+
+Copy `platform/dosbox/glide2x.dll` into the Win9x guest as `C:\Windows\System\glide2x.dll`.
+
+### Debug logging patch
+
+A patch that re-enables verbose logging to `/tmp/openglide.log` (host) and
+`C:\glide2x.log` (guest) is saved at `patches/debug-logging.patch`. Apply with:
+
+```bash
+git apply patches/debug-logging.patch
+```

@@ -1,6 +1,6 @@
 AUTOMAKE_OPTIONS = foreign
 
-#bin_PROGRAMS = test 
+#bin_PROGRAMS = test
 #test_SOURCES = test12.c tlib.c linutil.c
 #test_LDADD = ./libglide2x.la
 #test_LDADD = -L/usr/lib -lglide2x -lm
@@ -55,12 +55,21 @@ TexDB.h
 # We substitute the libtool-specific library version in configure.in.
 libglide2x_la_LDFLAGS = -no-undefined -version-info $(LIBVERSION) $(DLLFLAGS)
 
+if IS_MACOS
+libglide2x_la_LIBADD = ./platform/macos/libmacos.la ./platform/sdl/libsdl.la ./platform/windows/libwindows.la
+else
 libglide2x_la_LIBADD = ./platform/linux/libplatform.la ./platform/sdl/libsdl.la ./platform/windows/libwindows.la
+endif
 
 install-data-hook:
 	cd $(DESTDIR)$(includedir) && \
 		$(LN_S) -f openglide/sdk2_glide.h glide.h
 
 install-exec-hook:
+if IS_MACOS
+	cd $(DESTDIR)$(libdir) && \
+		$(LN_S) -f libglide2x.dylib libglide.2.dylib
+else
 	cd $(DESTDIR)$(libdir) && \
 		$(LN_S) -f libglide2x.so libglide.so.2
+endif

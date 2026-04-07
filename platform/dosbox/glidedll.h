@@ -1,6 +1,18 @@
 /* $Id$ */
 #include "glidedef.h"
 
+/* GCC/MinGW: provide outp/inp as x86 inline asm (needed for non-Watcom DLL build) */
+#if defined(__GNUC__) && !defined(__WATCOMC__)
+static inline void outp(unsigned short port, unsigned char value) {
+    __asm__ volatile ("outb %1, %w0" : : "Nd"(port), "a"(value));
+}
+static inline unsigned char inp(unsigned short port) {
+    unsigned char value;
+    __asm__ volatile ("inb %w1, %0" : "=a"(value) : "Nd"(port));
+    return value;
+}
+#endif
+
 /* DOS WATCOM compiler does not work with C-library (?) */
 #ifdef __WATCOMC__
 
@@ -177,6 +189,7 @@ unsigned int atoh(const char *s)
 
 
 #ifndef __WATCOMC__
+#ifndef __GNUC__
 
 // VWIN32 DPMI services
 #define VWIN32_DPMI_CALL 0x2A0029
@@ -186,9 +199,14 @@ DWORD WINAPI GetK32ProcAddress(int ord);
 DWORD (WINAPI *VxDCall)(DWORD Service, DWORD EAX_Reg, DWORD ECX_Reg) = NULL;
 #define DPMICall(EAX_Reg, ECX_Reg) VxDCall(VWIN32_DPMI_CALL, EAX_Reg, ECX_Reg)
 
-#endif
+#endif /* __GNUC__ */
+#endif /* __WATCOMC__ */
 
 
+#ifdef __GNUC__
+/* GCC/MinGW stub: DOSBox-X handles LFB mapping; failure is handled gracefully */
+static void *MapPhysToLin(void *physaddr, unsigned int size) { (void)physaddr; (void)size; return NULL; }
+#else
 void *MapPhysToLin(void *physaddr, unsigned int size)
 {
 	void *linaddr;
@@ -233,3 +251,4 @@ success:mov WORD PTR [linaddr + 2], bx
 
 	return linaddr;
 }
+#endif /* __GNUC__ */

@@ -362,11 +362,12 @@ FxBool FX_ENTRY FX_CALL grSstWinOpen(
 #endif
 
 	if(memlfb == NULL) {
-		WRITESTRING("Memory map failed: 0x%x!", memlfb);
-		PRINTERROR(tmpstr);
-		/* Let dosbox handle it
-		grGlideShutdown();
-		return FXFALSE; */
+		/* MapPhysToLin not available in Win32 mode.
+		 * Allocate a Win32-accessible buffer so the demo has a valid LFB pointer.
+		 * DOSBox-X will call SetLinPt() with this address. */
+		DWORD bufsize = (DWORD)(pages) * 4096;
+		if(bufsize == 0) bufsize = 1600*1200*4*3;
+		memlfb = VirtualAlloc(NULL, bufsize, MEM_COMMIT|MEM_RESERVE, PAGE_READWRITE);
 	}
 
 	p_temp = memory; PPARAM(&ret)
@@ -1123,7 +1124,7 @@ FxBool FX_ENTRY FX_CALL grLfbWriteRegion( GrBuffer_t dst_buffer,FxU32 dst_x, FxU
 void FX_ENTRY FX_CALL grRenderBuffer( GrBuffer_t buffer )
 {
 	p_temp = memory; PPARAM(0)
-	
+
 	OUTPUTDEBUG("grRenderBuffer Called (value: %d)", _grRenderBuffer4);
 
 	IPARAM(buffer);
@@ -1357,7 +1358,7 @@ FxU32 FX_ENTRY FX_CALL grSstVideoLine( void )
 void FX_ENTRY FX_CALL grSstWinClose( void )
 {
 	p_temp = memory; PPARAM(0)
-	
+
 	OUTPUTDEBUG("grSstWinClose Called (value: %d)", _grSstWinClose0);
 
 	outp(glideport, _grSstWinClose0);

@@ -1,0 +1,597 @@
+diff --git a/GLRender.cpp b/GLRender.cpp
+index d481527..7567754 100644
+--- a/GLRender.cpp
++++ b/GLRender.cpp
+@@ -15,6 +15,10 @@
+ #include "Glextensions.h"
+ #include "PGTexture.h"
+ 
++// Forward declaration â€” avoid including platform/window.h here due to
++// OpenGL header guard interactions with the __glext_h_ trick.
++extern void PresentFrame(void);
++
+ //**************************************************************
+ // Defines
+ //**************************************************************
+@@ -133,18 +137,22 @@ void RenderDrawTriangles( void )
+         return;
+     }
+ 
++#define RDTLOG(msg) { FILE *_rf=fopen("/tmp/openglide.log","a"); if(_rf){fputs(msg "\n",_rf);fclose(_rf);} }
++    { static int _n=0; ++_n; FILE*_f=fopen("/tmp/openglide.log","a"); if(_f){fprintf(_f,"OpenGLide: RDT#%d n=%d tex=%d\n",_n,(int)OGLRender.NumberOfTriangles,(int)OpenGL.Texture);fclose(_f);} }
++
+     if ( OpenGL.Texture )
+     {
++        RDTLOG("RDT: glEnable tex2d")
+         glEnable( GL_TEXTURE_2D );
+ 
++        RDTLOG("RDT: MakeReady")
+         use_two_tex = Textures->MakeReady( );
++        RDTLOG("RDT: MakeReady done")
+ 
+         if ( use_two_tex )
+         {
+             p_glActiveTextureARB( GL_TEXTURE1_ARB );
+-
+             glEnable( GL_TEXTURE_2D );
+-
+             p_glActiveTextureARB( GL_TEXTURE0_ARB );
+         }
+     }
+@@ -323,6 +331,7 @@ void RenderDrawTriangles( void )
+     GLErro( "Render::DrawTriangles" );
+ #endif
+ 
++    RDTLOG("RDT: done")
+     OGLRender.NumberOfTriangles = 0;
+ }
+ 
+diff --git a/grguBuffer.cpp b/grguBuffer.cpp
+index 5c5327d..9c33d4d 100644
+--- a/grguBuffer.cpp
++++ b/grguBuffer.cpp
+@@ -27,21 +27,26 @@ void ConvertColorF( GrColor_t GlideColor, float &R, float &G, float &B, float &A
+ FX_ENTRY void FX_CALL
+ grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth )
+ {
++#define OGL_TRACE(msg) { FILE *_tf=fopen("/tmp/openglide.log","a"); if(_tf){fputs(msg "\n",_tf);fclose(_tf);} }
++    OGL_TRACE("OpenGLide: grBufferClear enter")
+ #if defined( OGL_PARTDONE ) || defined( OGL_COMBINE )
+     GlideMsg( "grBufferClear( %d, %d, %d )\n", color, alpha, depth );
+ #endif
+ 
+     static GrColor_t    old_color = 0;
+-    static float        BR = 0.0f, 
+-                        BG = 0.0f, 
+-                        BB = 0.0f, 
++    static float        BR = 0.0f,
++                        BG = 0.0f,
++                        BB = 0.0f,
+                         BA = 0.0f;
+     static unsigned int Bits;
+-    
++    static bool         first_clear = true;
++
+     Bits = 0;
+-    
++
++    OGL_TRACE("OpenGLide: grBufferClear RenderDrawTriangles")
+     RenderDrawTriangles( );
+-    
++    OGL_TRACE("OpenGLide: grBufferClear glClearColor")
++
+     if ( OpenGL.ColorMask )
+     {
+         Bits = GL_COLOR_BUFFER_BIT;
+@@ -52,12 +57,13 @@ grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth )
+         }
+         glClearColor( BR, BG, BB, BA );
+     }
+-    
++
+     if ( Glide.State.DepthBufferWritting )
+     {
+         glClearDepth( depth * D1OVER65535 );
+         Bits |= GL_DEPTH_BUFFER_BIT;
+     }
++    OGL_TRACE("OpenGLide: grBufferClear glClear")
+ 
+ 	if ( ! OpenGL.Clipping )
+ 	{
+@@ -70,6 +76,7 @@ grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth )
+ 		glDisable( GL_SCISSOR_TEST );
+ 	}
+ 
++    OGL_TRACE("OpenGLide: grBufferClear done")
+ #ifdef OPENGL_DEBUG
+     GLErro( "grBufferClear" );
+ #endif
+@@ -81,6 +88,10 @@ grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth )
+ FX_ENTRY void FX_CALL
+ grBufferSwap( int swap_interval )
+ {
++    static int bscount = 0;
++    ++bscount;
++    { FILE *f = fopen("/tmp/openglide.log","a"); if(f){fprintf(f,"OpenGLide: grBufferSwap #%d\n",bscount);fclose(f);} }
++
+ #if defined( OGL_PARTDONE ) || defined( OGL_COMBINE )
+     GlideMsg( "grBufferSwap( %d )\n", swap_interval );
+ #endif
+@@ -88,6 +99,11 @@ grBufferSwap( int swap_interval )
+     RenderDrawTriangles( );
+     glFlush( );
+ 
++    {
++        extern void PresentFrame( void );
++        PresentFrame( );
++    }
++
+ #ifdef OGL_DEBUG
+     static float    Temp = 1.0f;
+ 
+@@ -133,6 +149,7 @@ grBufferNumPending( void )
+ FX_ENTRY void FX_CALL
+ grRenderBuffer( GrBuffer_t dwBuffer )
+ {
++    { FILE *_f=fopen("/tmp/openglide.log","a"); if(_f){fprintf(_f,"OpenGLide: grRenderBuffer(%d)\n",(int)dwBuffer);fclose(_f);} }
+ #ifdef OGL_DONE
+     GlideMsg( "grRenderBuffer( %d )\n", dwBuffer );
+ #endif
+diff --git a/grguDraw.cpp b/grguDraw.cpp
+index 2e110ba..35ba978 100644
+--- a/grguDraw.cpp
++++ b/grguDraw.cpp
+@@ -19,6 +19,7 @@
+ FX_ENTRY void FX_CALL
+ grDrawTriangle( const GrVertex *a, const GrVertex *b, const GrVertex *c )
+ {
++    { static int _n=0; if(++_n<=3){FILE*_f=fopen("/tmp/openglide.log","a");if(_f){fprintf(_f,"OpenGLide: grDrawTriangle #%d\n",_n);fclose(_f);}} }
+ #ifdef OGL_CRITICAL
+     GlideMsg( "grDrawTriangle( ---, ---, --- )\n" );
+ #endif
+diff --git a/grguSstGlide.cpp b/grguSstGlide.cpp
+index 329f87d..1103449 100644
+--- a/grguSstGlide.cpp
++++ b/grguSstGlide.cpp
+@@ -5,6 +5,8 @@
+ #include "PGTexture.h"
+ #include "OGLTables.h"
+ 
++#define OGL_TLOG(msg) { FILE *_tlf=fopen("/tmp/openglide.log","a"); if(_tlf){fputs(msg "\n",_tlf);fclose(_tlf);} }
++
+ static bool InterpretScreenResolution(GrScreenResolution_t eResolution, FxU32 &width, FxU32 &height)
+ {
+     if ( eResolution > GR_RESOLUTION_400x300 )
+@@ -71,6 +73,7 @@ static FxU32 int_log2 (FxU32 val) {
+ FX_ENTRY void FX_CALL
+ grGlideGetVersion( char version[80] )
+ {
++    OGL_TLOG("OpenGLide: grGlideGetVersion")
+ #ifdef OGL_DONE
+     GlideMsg( "grGlideGetVersion( --- )\n" );
+ #endif
+@@ -83,6 +86,7 @@ grGlideGetVersion( char version[80] )
+ FX_ENTRY void FX_CALL
+ grGlideInit( void )
+ {
++    OGL_TLOG("OpenGLide: grGlideInit")
+ #ifdef OGL_DONE
+     GlideMsg( "grGlideInit( )\n" );
+ #endif
+@@ -130,6 +134,7 @@ grGlideInit( void )
+ FX_ENTRY void FX_CALL
+ grGlideShutdown( void )
+ {
++    OGL_TLOG("OpenGLide: grGlideShutdown")
+     if ( !OpenGL.GlideInit )
+     {
+         return;
+@@ -226,6 +231,7 @@ grGlideShamelessPlug( const FxBool on )
+ FX_ENTRY FxBool FX_CALL
+ grSstQueryBoards( GrHwConfiguration *hwConfig )
+ {
++    { FILE *_qf=fopen("/tmp/openglide.log","a"); if(_qf){fputs("OpenGLide: grSstQueryBoards\n",_qf);fclose(_qf);} }
+ #ifdef OGL_DONE
+     GlideMsg( "grSstQueryBoards( --- )\n" );
+ #endif
+@@ -246,6 +252,7 @@ grSstWinOpen(   FxU hwnd,
+                 int num_buffers,
+                 int num_aux_buffers )
+ {
++    OGL_TLOG("OpenGLide: grSstWinOpen enter")
+     if ( OpenGL.WinOpen )
+     {
+         grSstWinClose( );
+@@ -405,21 +412,22 @@ grSstWinOpen(   FxU hwnd,
+     GLErro( "grSstWinOpen" );
+ #endif
+ 
++    OGL_TLOG("OpenGLide: grSstWinOpen glFinish")
+     glFinish( );
++    OGL_TLOG("OpenGLide: grSstWinOpen glFinish done")
+ 
+     // Show the splash screen? (code copied from the linux driver src)
+     if (InternalConfig.NoSplash == false)
+     {
+-        grSplash(0.0f, 0.0f, 
++        OGL_TLOG("OpenGLide: grSstWinOpen grSplash")
++        grSplash(0.0f, 0.0f,
+             static_cast<float>(Glide.WindowWidth),
+             static_cast<float>(Glide.WindowHeight),
+             0);
+-        // The splash screen is displayed once, and because the
+-        // internal config is reinitialised each time grWinOpen()
+-        // is called, the value must be reset in the user config
+         InternalConfig.NoSplash = true;
+     }
+ 
++    OGL_TLOG("OpenGLide: grSstWinOpen returning FXTRUE")
+     return FXTRUE;
+ }
+ 
+@@ -429,6 +437,7 @@ grSstWinOpen(   FxU hwnd,
+ FX_ENTRY void FX_CALL
+ grSstWinClose( void )
+ {
++    OGL_TLOG("OpenGLide: grSstWinClose")
+ #ifdef OGL_DONE
+     GlideMsg( "grSstWinClose()\n" );
+ #endif
+@@ -475,14 +484,28 @@ grSstWinClose( void )
+     GlideMsg( OGL_LOG_SEPARATE );
+ #endif
+ 
+-    Textures->Clear( );
++    // Present the final frame (demos that never call grBufferSwap need this).
++    {
++        extern void PresentFrame( void );
++        PresentFrame( );
++        // Hold the window open briefly so the user can see the final frame.
++        // Use a helper that pumps the NSRunLoop so the Metal compositor can
++        // actually render the frame â€” sleep() would block the runloop.
++        OGL_TLOG("OpenGLide: grSstWinClose holding for 3s")
++        extern void HoldFrameVisible( double seconds );
++        HoldFrameVisible( 3.0 );
++        OGL_TLOG("OpenGLide: grSstWinClose hold done")
++    }
+ 
+-    FinaliseOpenGLWindow( );
++    Textures->Clear( );
+ 
++    // GL cleanup must happen while the context is still current.
+     glDeleteTextures(1, &Glide.LFBTexture);
+     delete[] Glide.SrcBuffer.Address;
+     delete[] Glide.DstBuffer.Address;
+     delete[] OpenGL.tmpBuf;
++
++    FinaliseOpenGLWindow( );
+ }
+ 
+ //*************************************************
+@@ -491,6 +514,7 @@ grSstWinClose( void )
+ FX_ENTRY FxBool FX_CALL
+ grSstQueryHardware( GrHwConfiguration *hwconfig )
+ {
++    OGL_TLOG("OpenGLide: grSstQueryHardware")
+ #ifdef OGL_DONE
+     GlideMsg( "grSstQueryHardware( --- )\n" );
+ #endif
+@@ -515,6 +539,7 @@ grSstQueryHardware( GrHwConfiguration *hwconfig )
+ FX_ENTRY void FX_CALL
+ grSstSelect( int which_sst )
+ {
++    OGL_TLOG("OpenGLide: grSstSelect")
+ #ifdef OGL_DONE
+     GlideMsg( "grSstSelect( %d )\n", which_sst );
+ #endif
+@@ -531,7 +556,7 @@ grSstScreenHeight( void )
+ #ifdef OGL_DONE
+     GlideMsg( "grSstScreenHeight()\n" );
+ #endif
+-
++    { FILE *_lf=fopen("/tmp/openglide.log","a"); if(_lf){fprintf(_lf,"OpenGLide: grSstScreenHeight = %u\n",(unsigned)Glide.WindowHeight);fclose(_lf);} }
+     return Glide.WindowHeight;
+ }
+ 
+@@ -544,7 +569,7 @@ grSstScreenWidth( void )
+ #ifdef OGL_DONE
+     GlideMsg( "grSstScreenWidth()\n" );
+ #endif
+-
++    { FILE *_lf=fopen("/tmp/openglide.log","a"); if(_lf){fprintf(_lf,"OpenGLide: grSstScreenWidth = %u\n",(unsigned)Glide.WindowWidth);fclose(_lf);} }
+     return Glide.WindowWidth;
+ }
+ 
+@@ -617,9 +642,10 @@ grSstVideoLine( void )
+ }
+ 
+ //*************************************************
+-FX_ENTRY FxBool FX_CALL 
++FX_ENTRY FxBool FX_CALL
+ grSstVRetraceOn( void )
+ {
++    { static int _vc=0; if(++_vc<=10){OGL_TLOG("OpenGLide: grSstVRetraceOn");} }
+ #ifdef OGL_NOTDONE
+     GlideMsg( "grSstVRetraceOn( )\n" );
+ #endif
+@@ -628,31 +654,34 @@ grSstVRetraceOn( void )
+ }
+ 
+ //*************************************************
+-FX_ENTRY FxBool FX_CALL 
++FX_ENTRY FxBool FX_CALL
+ grSstIsBusy( void )
+-{ 
++{
++    { static int _bc=0; if(++_bc<=5){OGL_TLOG("OpenGLide: grSstIsBusy");} }
+ #ifdef OGL_NOTDONE
+-    GlideMsg( "grSstIsBusy( )\n" ); 
++    GlideMsg( "grSstIsBusy( )\n" );
+ #endif
+ 
+-    return FXFALSE; 
++    return FXFALSE;
+ }
+ 
+ //*************************************************
+ FX_ENTRY FxBool FX_CALL
+ grSstControl( FxU32 code )
+-{ 
++{
++    { FILE *_tlf=fopen("/tmp/openglide.log","a"); if(_tlf){fprintf(_tlf,"OpenGLide: grSstControl(code=%lu) ret=FXTRUE\n",(unsigned long)code);fclose(_tlf);} }
+ #ifdef OGL_NOTDONE
+-    GlideMsg( "grSstControl( %lu )\n", code ); 
++    GlideMsg( "grSstControl( %lu )\n", code );
+ #endif
+ 
+-    return GR_CONTROL_ACTIVATE; 
++    return FXTRUE;
+ }
+ 
+ //*************************************************
+ FX_ENTRY FxBool FX_CALL
+ grSstControlMode( GrControl_t mode )
+-{ 
++{
++    OGL_TLOG("OpenGLide: grSstControlMode")
+ #ifdef OGL_NOTDONE
+     GlideMsg( "grSstControlMode( %d )\n", mode );
+ #endif
+@@ -674,9 +703,10 @@ grSstControlMode( GrControl_t mode )
+ //*************************************************
+ //* Return the Value of the graphics status register
+ //*************************************************
+-FX_ENTRY FxU32 FX_CALL 
++FX_ENTRY FxU32 FX_CALL
+ grSstStatus( void )
+ {
++    { static int _sc=0; if(++_sc<=5){OGL_TLOG("OpenGLide: grSstStatus");} }
+ #ifdef OGL_PARTDONE
+     GlideMsg( "grSstStatus( )\n" );
+ #endif
+@@ -706,13 +736,17 @@ grSstStatus( void )
+ FX_ENTRY void FX_CALL
+ grSstIdle( void )
+ {
++    OGL_TLOG("OpenGLide: grSstIdle")
+ #ifdef OGL_DONE
+     GlideMsg( "grSetIdle( )\n" );
+ #endif
+ 
+     RenderDrawTriangles( );
++    OGL_TLOG("OpenGLide: grSstIdle glFlush")
+     glFlush( );
++    OGL_TLOG("OpenGLide: grSstIdle glFinish")
+     glFinish( );
++    OGL_TLOG("OpenGLide: grSstIdle done")
+ 
+ #ifdef OPENGL_DEBUG
+     GLErro( "grSstIdle" );
+diff --git a/grguTex.cpp b/grguTex.cpp
+index 3802a9c..c784a5b 100644
+--- a/grguTex.cpp
++++ b/grguTex.cpp
+@@ -16,6 +16,8 @@
+ #include "PGTexture.h"
+ #include "PGUTexture.h"
+ 
++#define OGL_TLOG(msg) { FILE *_tlf=fopen("/tmp/openglide.log","a"); if(_tlf){fputs(msg "\n",_tlf);fclose(_tlf);} }
++
+ 
+ // Functions
+ 
+@@ -25,10 +27,7 @@
+ FX_ENTRY FxU32 FX_CALL
+ grTexMinAddress( GrChipID_t tmu )
+ {
+-#ifdef OGL_DONE
+-    GlideMsg( "grTexMinAddress( %d ) = 0\n", tmu );
+-#endif
+-
++    { FILE *_lf=fopen("/tmp/openglide.log","a"); if(_lf){fprintf(_lf,"OpenGLide: grTexMinAddress(%d) = 0\n",(int)tmu);fclose(_lf);} }
+     return (FxU32) 0;
+ }
+ 
+@@ -38,10 +37,7 @@ grTexMinAddress( GrChipID_t tmu )
+ FX_ENTRY FxU32 FX_CALL
+ grTexMaxAddress( GrChipID_t tmu )
+ {
+-#ifdef OGL_DONE
+-    GlideMsg( "grTexMaxAddress( %d ) = %lu\n", tmu, Glide.TexMemoryMaxPosition );
+-#endif
+-
++    { FILE *_lf=fopen("/tmp/openglide.log","a"); if(_lf){fprintf(_lf,"OpenGLide: grTexMaxAddress(%d) = %lu\n",(int)tmu,(unsigned long)Glide.TexMemoryMaxPosition);fclose(_lf);} }
+     return (FxU32)( Glide.TexMemoryMaxPosition );
+ }
+ 
+@@ -719,7 +715,7 @@ grTexCombineFunction( GrChipID_t tmu, GrTextureCombineFnc_t func )
+             GR_COMBINE_FUNCTION_SCALE_OTHER, GR_COMBINE_FACTOR_LOCAL, FXFALSE, FXFALSE );
+         break;
+ 
+-    case GR_TEXTURECOMBINE_SUBTRACT:        // Cother – Clocal subtractive texture
++    case GR_TEXTURECOMBINE_SUBTRACT:        // Cother ï¿½ Clocal subtractive texture
+         grTexCombine( tmu, GR_COMBINE_FUNCTION_SCALE_OTHER_MINUS_LOCAL, GR_COMBINE_FACTOR_ONE,
+             GR_COMBINE_FUNCTION_SCALE_OTHER_MINUS_LOCAL, GR_COMBINE_FACTOR_ONE, FXFALSE, FXFALSE );
+         break;
+@@ -797,7 +793,7 @@ guTexCombineFunction( GrChipID_t tmu, GrTextureCombineFnc_t func )
+             GR_COMBINE_FUNCTION_SCALE_OTHER, GR_COMBINE_FACTOR_LOCAL, FXFALSE, FXFALSE );
+         break;
+ 
+-    case GR_TEXTURECOMBINE_SUBTRACT:        // Cother – Clocal subtractive texture
++    case GR_TEXTURECOMBINE_SUBTRACT:        // Cother ï¿½ Clocal subtractive texture
+         grTexCombine( tmu, GR_COMBINE_FUNCTION_SCALE_OTHER_MINUS_LOCAL, GR_COMBINE_FACTOR_ONE,
+             GR_COMBINE_FUNCTION_SCALE_OTHER_MINUS_LOCAL, GR_COMBINE_FACTOR_ONE, FXFALSE, FXFALSE );
+         break;
+diff --git a/platform/dosbox/glidedll.c b/platform/dosbox/glidedll.c
+index 8c79ee8..31db0bd 100644
+--- a/platform/dosbox/glidedll.c
++++ b/platform/dosbox/glidedll.c
+@@ -65,6 +65,19 @@ void WRITESTRING(char const* format,...) {
+ 	va_end(msg);
+ }
+ 
++/* Win32-only log â€” no CRT, always active */
++static void w32log(const char *msg) {
++    HANDLE h = CreateFileA("C:\\glide2x.log",
++                           GENERIC_WRITE, FILE_SHARE_READ,
++                           NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
++    if (h != INVALID_HANDLE_VALUE) {
++        DWORD written;
++        SetFilePointer(h, 0, NULL, FILE_END);
++        WriteFile(h, msg, lstrlenA(msg), &written, NULL);
++        CloseHandle(h);
++    }
++}
++
+ #define PRINTERROR(x);  { MessageBox(NULL, x, "Glide2x.dll", MB_ICONERROR); }
+ #define PRINTINFO(x);  { if(x) { fprintf(logfile, "glidedll:"); fprintf(logfile, x); } fprintf(logfile, "\n"); }
+ 
+@@ -169,6 +182,8 @@ int Init(void)
+ 	seg |= inp(glideport)<<8;
+ 	memory = (void*)(seg<<4);
+ 
++	{ char _buf[80]; wsprintfA(_buf,"dll: Init seg=0x%x mem=0x%x\r\n",(unsigned)seg,(unsigned)(size_t)memory); w32log(_buf); }
++
+ 	if(memory == NULL) {
+ 		PRINTERROR("Not enough memory!");
+ 		return 0;
+@@ -194,6 +209,7 @@ int __DLLstart_(void* inst, unsigned reason)
+ 
+ void FX_ENTRY FX_CALL grGlideInit( void )
+ {
++	w32log("dll: grGlideInit\r\n");
+ 	if((!grGlidePresent) && (!Init()))
+ 		return;
+ 
+@@ -212,6 +228,7 @@ void FX_ENTRY FX_CALL grGlideInit( void )
+ FxBool FX_ENTRY FX_CALL grSstQueryHardware( GrHwConfiguration *hwconfig )
+ {
+ 	FxBool ret;
++	w32log("dll: grSstQueryHardware\r\n");
+ 
+ 	if((!grGlidePresent) && (!Init()))
+ 		return grGlidePresent;
+@@ -235,6 +252,7 @@ FxBool FX_ENTRY FX_CALL grSstQueryHardware( GrHwConfiguration *hwconfig )
+ 
+ void FX_ENTRY FX_CALL grGlideShutdown( void )
+ {
++	w32log("dll: grGlideShutdown\r\n");
+ 	p_temp = memory; PPARAM(0)
+ 
+ 	OUTPUTDEBUG("grGlideShutdown Called (value: %d)", _grGlideShutdown0);
+@@ -270,6 +288,7 @@ FxBool FX_ENTRY FX_CALL grSstWinOpen(
+ 		int                  nAuxBuffers)
+ {
+ 	FxBool ret;
++	w32log("dll: grSstWinOpen\r\n");
+ 
+ 	OUTPUTDEBUG("grSstWinOpen Called (value: %d)", _grSstWinOpen28);
+ 
+@@ -339,6 +358,7 @@ FxBool FX_ENTRY FX_CALL grSstWinOpen(
+ #endif
+ 
+ 	// Set LFB pointer
++	{ char _buf[80]; wsprintfA(_buf,"dll: phylfb=0x%x pages=%d\r\n",(unsigned)(size_t)phylfb,(int)pages); w32log(_buf); }
+ 	if(((unsigned int)phylfb == LFB_MAGIC) || (pages == 0)) {
+ 		// No LFB address was returned ??
+ 		phylfb = (void*)GLIDE_LFB; pages = 1600*1200*4*3;
+@@ -362,11 +382,14 @@ FxBool FX_ENTRY FX_CALL grSstWinOpen(
+ #endif
+ 
+ 	if(memlfb == NULL) {
+-		WRITESTRING("Memory map failed: 0x%x!", memlfb);
+-		PRINTERROR(tmpstr);
+-		/* Let dosbox handle it
+-		grGlideShutdown();
+-		return FXFALSE; */
++		/* MapPhysToLin not available in Win32 mode.
++		 * Allocate a Win32-accessible buffer so the demo has a valid LFB pointer.
++		 * DOSBox-X will call SetLinPt() with this address. */
++		DWORD bufsize = (DWORD)(pages) * 4096;
++		if(bufsize == 0) bufsize = 1600*1200*4*3;
++		memlfb = VirtualAlloc(NULL, bufsize, MEM_COMMIT|MEM_RESERVE, PAGE_READWRITE);
++		{ char _buf[96]; wsprintfA(_buf,"dll: VirtualAlloc memlfb=0x%x size=0x%x phylfb=0x%x\r\n",
++			(unsigned)(size_t)memlfb,(unsigned)bufsize,(unsigned)(size_t)phylfb); w32log(_buf); }
+ 	}
+ 
+ 	p_temp = memory; PPARAM(&ret)
+@@ -395,6 +418,7 @@ FxBool FX_ENTRY FX_CALL grSstWinOpen(
+ 
+ 	CHECKRETURN(ret);
+ 
++	{ char _buf[96]; wsprintfA(_buf,"dll: grSstWinOpen ret=%d memlfb=0x%x\r\n",(int)ret,(unsigned)(size_t)memlfb); w32log(_buf); }
+ 	return ret;
+ }
+ 
+@@ -411,6 +435,7 @@ void FX_ENTRY FX_CALL guColorCombineFunction( GrColorCombineFnc_t fnc )
+ 
+ void FX_ENTRY FX_CALL grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth )
+ {
++	w32log("dll: grBufferClear\r\n");
+ 	p_temp = memory; PPARAM(0)
+ 
+ 	OUTPUTDEBUG("grBufferClear Called (value: %d)", _grBufferClear12);
+@@ -437,6 +462,7 @@ void FX_ENTRY FX_CALL grDrawTriangle( const GrVertex *a, const GrVertex *b, cons
+ 
+ void FX_ENTRY FX_CALL grBufferSwap( int swap_interval )
+ {
++	w32log("dll: grBufferSwap\r\n");
+ 	p_temp = memory; PPARAM(0)
+ 
+ 	OUTPUTDEBUG("grBufferSwap Called (value: %d)", _grBufferSwap4);
+@@ -985,6 +1011,7 @@ FxBool FX_ENTRY FX_CALL grLfbLock( GrLock_t type, GrBuffer_t buffer, GrLfbWriteM
+ 												FxBool pixelPipeline, GrLfbInfo_t *info )
+ {
+ 	FxBool ret;
++	w32log("dll: grLfbLock\r\n");
+ 
+ 	p_temp = memory; PPARAM(&ret)
+ 
+@@ -1122,13 +1149,15 @@ FxBool FX_ENTRY FX_CALL grLfbWriteRegion( GrBuffer_t dst_buffer,FxU32 dst_x, FxU
+ 
+ void FX_ENTRY FX_CALL grRenderBuffer( GrBuffer_t buffer )
+ {
++	w32log("dll: grRenderBuffer\r\n");
+ 	p_temp = memory; PPARAM(0)
+-	
++
+ 	OUTPUTDEBUG("grRenderBuffer Called (value: %d)", _grRenderBuffer4);
+ 
+ 	IPARAM(buffer);
+ 
+ 	outp(glideport, _grRenderBuffer4);
++	w32log("dll: grRenderBuffer done\r\n");
+ }
+ 
+ void FX_ENTRY FX_CALL grResetTriStats(void)
+@@ -1356,8 +1385,9 @@ FxU32 FX_ENTRY FX_CALL grSstVideoLine( void )
+ 
+ void FX_ENTRY FX_CALL grSstWinClose( void )
+ {
++	w32log("dll: grSstWinClose\r\n");
+ 	p_temp = memory; PPARAM(0)
+-	
++
+ 	OUTPUTDEBUG("grSstWinClose Called (value: %d)", _grSstWinClose0);
+ 
+ 	outp(glideport, _grSstWinClose0);

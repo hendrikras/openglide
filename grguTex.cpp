@@ -16,7 +16,6 @@
 #include "PGTexture.h"
 #include "PGUTexture.h"
 
-
 // Functions
 
 //*************************************************
@@ -719,7 +718,7 @@ grTexCombineFunction( GrChipID_t tmu, GrTextureCombineFnc_t func )
             GR_COMBINE_FUNCTION_SCALE_OTHER, GR_COMBINE_FACTOR_LOCAL, FXFALSE, FXFALSE );
         break;
 
-    case GR_TEXTURECOMBINE_SUBTRACT:        // Cother – Clocal subtractive texture
+    case GR_TEXTURECOMBINE_SUBTRACT:        // Cother ï¿½ Clocal subtractive texture
         grTexCombine( tmu, GR_COMBINE_FUNCTION_SCALE_OTHER_MINUS_LOCAL, GR_COMBINE_FACTOR_ONE,
             GR_COMBINE_FUNCTION_SCALE_OTHER_MINUS_LOCAL, GR_COMBINE_FACTOR_ONE, FXFALSE, FXFALSE );
         break;
@@ -797,7 +796,7 @@ guTexCombineFunction( GrChipID_t tmu, GrTextureCombineFnc_t func )
             GR_COMBINE_FUNCTION_SCALE_OTHER, GR_COMBINE_FACTOR_LOCAL, FXFALSE, FXFALSE );
         break;
 
-    case GR_TEXTURECOMBINE_SUBTRACT:        // Cother – Clocal subtractive texture
+    case GR_TEXTURECOMBINE_SUBTRACT:        // Cother ï¿½ Clocal subtractive texture
         grTexCombine( tmu, GR_COMBINE_FUNCTION_SCALE_OTHER_MINUS_LOCAL, GR_COMBINE_FACTOR_ONE,
             GR_COMBINE_FUNCTION_SCALE_OTHER_MINUS_LOCAL, GR_COMBINE_FACTOR_ONE, FXFALSE, FXFALSE );
         break;
