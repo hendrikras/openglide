@@ -204,7 +204,9 @@ DWORD (WINAPI *VxDCall)(DWORD Service, DWORD EAX_Reg, DWORD ECX_Reg) = NULL;
 
 
 #ifdef __GNUC__
-/* GCC/MinGW stub: DOSBox-X handles LFB mapping; failure is handled gracefully */
+/* Win32 user-mode cannot call DPMI int 31h to map physical LFB in Win9x.
+ * Return NULL to fall through to VirtualAlloc; DOSBox-X will copy the
+ * VirtualAlloc buffer to OpenGLide's DstBuffer on each grBufferSwap. */
 static void *MapPhysToLin(void *physaddr, unsigned int size) { (void)physaddr; (void)size; return NULL; }
 #else
 void *MapPhysToLin(void *physaddr, unsigned int size)

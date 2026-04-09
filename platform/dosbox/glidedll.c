@@ -65,6 +65,19 @@ void WRITESTRING(char const* format,...) {
 	va_end(msg);
 }
 
+/* Win32-only log — no CRT, always active */
+static void w32log(const char *msg) {
+    HANDLE h = CreateFileA("C:\\glide2x.log",
+                           GENERIC_WRITE, FILE_SHARE_READ,
+                           NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (h != INVALID_HANDLE_VALUE) {
+        DWORD written;
+        SetFilePointer(h, 0, NULL, FILE_END);
+        WriteFile(h, msg, lstrlenA(msg), &written, NULL);
+        CloseHandle(h);
+    }
+}
+
 #define PRINTERROR(x);  { MessageBox(NULL, x, "Glide2x.dll", MB_ICONERROR); }
 #define PRINTINFO(x);  { if(x) { fprintf(logfile, "glidedll:"); fprintf(logfile, x); } fprintf(logfile, "\n"); }
 
@@ -169,6 +182,8 @@ int Init(void)
 	seg |= inp(glideport)<<8;
 	memory = (void*)(seg<<4);
 
+	{ char _buf[80]; wsprintfA(_buf,"dll: Init seg=0x%x mem=0x%x\r\n",(unsigned)seg,(unsigned)(size_t)memory); w32log(_buf); }
+
 	if(memory == NULL) {
 		PRINTERROR("Not enough memory!");
 		return 0;
@@ -194,6 +209,7 @@ int __DLLstart_(void* inst, unsigned reason)
 
 void FX_ENTRY FX_CALL grGlideInit( void )
 {
+	w32log("dll: grGlideInit\r\n");
 	if((!grGlidePresent) && (!Init()))
 		return;
 
@@ -212,6 +228,7 @@ void FX_ENTRY FX_CALL grGlideInit( void )
 FxBool FX_ENTRY FX_CALL grSstQueryHardware( GrHwConfiguration *hwconfig )
 {
 	FxBool ret;
+	w32log("dll: grSstQueryHardware\r\n");
 
 	if((!grGlidePresent) && (!Init()))
 		return grGlidePresent;
@@ -235,6 +252,7 @@ FxBool FX_ENTRY FX_CALL grSstQueryHardware( GrHwConfiguration *hwconfig )
 
 void FX_ENTRY FX_CALL grGlideShutdown( void )
 {
+	w32log("dll: grGlideShutdown\r\n");
 	p_temp = memory; PPARAM(0)
 
 	OUTPUTDEBUG("grGlideShutdown Called (value: %d)", _grGlideShutdown0);
@@ -270,6 +288,7 @@ FxBool FX_ENTRY FX_CALL grSstWinOpen(
 		int                  nAuxBuffers)
 {
 	FxBool ret;
+	w32log("dll: grSstWinOpen\r\n");
 
 	OUTPUTDEBUG("grSstWinOpen Called (value: %d)", _grSstWinOpen28);
 
@@ -339,6 +358,7 @@ FxBool FX_ENTRY FX_CALL grSstWinOpen(
 #endif
 
 	// Set LFB pointer
+	{ char _buf[80]; wsprintfA(_buf,"dll: phylfb=0x%x pages=%d\r\n",(unsigned)(size_t)phylfb,(int)pages); w32log(_buf); }
 	if(((unsigned int)phylfb == LFB_MAGIC) || (pages == 0)) {
 		// No LFB address was returned ??
 		phylfb = (void*)GLIDE_LFB; pages = 1600*1200*4*3;
@@ -368,6 +388,8 @@ FxBool FX_ENTRY FX_CALL grSstWinOpen(
 		DWORD bufsize = (DWORD)(pages) * 4096;
 		if(bufsize == 0) bufsize = 1600*1200*4*3;
 		memlfb = VirtualAlloc(NULL, bufsize, MEM_COMMIT|MEM_RESERVE, PAGE_READWRITE);
+		{ char _buf[96]; wsprintfA(_buf,"dll: VirtualAlloc memlfb=0x%x size=0x%x phylfb=0x%x\r\n",
+			(unsigned)(size_t)memlfb,(unsigned)bufsize,(unsigned)(size_t)phylfb); w32log(_buf); }
 	}
 
 	p_temp = memory; PPARAM(&ret)
@@ -396,6 +418,7 @@ FxBool FX_ENTRY FX_CALL grSstWinOpen(
 
 	CHECKRETURN(ret);
 
+	{ char _buf[96]; wsprintfA(_buf,"dll: grSstWinOpen ret=%d memlfb=0x%x\r\n",(int)ret,(unsigned)(size_t)memlfb); w32log(_buf); }
 	return ret;
 }
 
@@ -412,6 +435,7 @@ void FX_ENTRY FX_CALL guColorCombineFunction( GrColorCombineFnc_t fnc )
 
 void FX_ENTRY FX_CALL grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth )
 {
+	w32log("dll: grBufferClear\r\n");
 	p_temp = memory; PPARAM(0)
 
 	OUTPUTDEBUG("grBufferClear Called (value: %d)", _grBufferClear12);
@@ -438,6 +462,7 @@ void FX_ENTRY FX_CALL grDrawTriangle( const GrVertex *a, const GrVertex *b, cons
 
 void FX_ENTRY FX_CALL grBufferSwap( int swap_interval )
 {
+	w32log("dll: grBufferSwap\r\n");
 	p_temp = memory; PPARAM(0)
 
 	OUTPUTDEBUG("grBufferSwap Called (value: %d)", _grBufferSwap4);
@@ -986,6 +1011,7 @@ FxBool FX_ENTRY FX_CALL grLfbLock( GrLock_t type, GrBuffer_t buffer, GrLfbWriteM
 												FxBool pixelPipeline, GrLfbInfo_t *info )
 {
 	FxBool ret;
+	w32log("dll: grLfbLock\r\n");
 
 	p_temp = memory; PPARAM(&ret)
 
@@ -1123,6 +1149,7 @@ FxBool FX_ENTRY FX_CALL grLfbWriteRegion( GrBuffer_t dst_buffer,FxU32 dst_x, FxU
 
 void FX_ENTRY FX_CALL grRenderBuffer( GrBuffer_t buffer )
 {
+	w32log("dll: grRenderBuffer\r\n");
 	p_temp = memory; PPARAM(0)
 
 	OUTPUTDEBUG("grRenderBuffer Called (value: %d)", _grRenderBuffer4);
@@ -1357,6 +1384,7 @@ FxU32 FX_ENTRY FX_CALL grSstVideoLine( void )
 
 void FX_ENTRY FX_CALL grSstWinClose( void )
 {
+	w32log("dll: grSstWinClose\r\n");
 	p_temp = memory; PPARAM(0)
 
 	OUTPUTDEBUG("grSstWinClose Called (value: %d)", _grSstWinClose0);

@@ -69,7 +69,6 @@ grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth )
 		glClear( Bits );
 		glDisable( GL_SCISSOR_TEST );
 	}
-
 #ifdef OPENGL_DEBUG
     GLErro( "grBufferClear" );
 #endif
@@ -87,6 +86,15 @@ grBufferSwap( int swap_interval )
 
     RenderDrawTriangles( );
     glFlush( );
+
+    // Auto-blit: if the game wrote directly to DstBuffer (no grLfbLock), render it now
+    if ( !Glide.DstBuffer.Lock && Glide.DstBuffer.Address )
+    {
+        Glide.DstBuffer.Lock          = true;
+        Glide.DstBuffer.Buffer        = GR_BUFFER_BACKBUFFER;
+        Glide.DstBuffer.PixelPipeline = FXFALSE;
+        grLfbUnlock( GR_LFB_WRITE_ONLY, GR_BUFFER_BACKBUFFER );
+    }
 
     {
         extern void PresentFrame( void );

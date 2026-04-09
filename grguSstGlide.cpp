@@ -5,6 +5,7 @@
 #include "PGTexture.h"
 #include "OGLTables.h"
 
+
 static bool InterpretScreenResolution(GrScreenResolution_t eResolution, FxU32 &width, FxU32 &height)
 {
     if ( eResolution > GR_RESOLUTION_400x300 )
@@ -421,6 +422,16 @@ grSstWinOpen(   FxU hwnd,
 }
 
 //*************************************************
+//* Returns the address of OpenGLide's LFB buffer
+//* so DOSBox-X can redirect direct LFB writes to it
+//*************************************************
+extern "C" void*
+grGetLFBBuffer( void )
+{
+    return Glide.DstBuffer.Address;
+}
+
+//*************************************************
 //* Close the graphics display device
 //*************************************************
 FX_ENTRY void FX_CALL
@@ -472,15 +483,14 @@ grSstWinClose( void )
     GlideMsg( OGL_LOG_SEPARATE );
 #endif
 
-    // Present the final frame (demos that never call grBufferSwap need this).
+    // Present the final frame before tearing down the context.
+    // The brief hold lets DOSBox-X's timer system settle after the Glide session,
+    // which is required for the guest OS to proceed to the next session.
     {
         extern void PresentFrame( void );
-        PresentFrame( );
-        // Hold the window open briefly so the user can see the final frame.
-        // Use a helper that pumps the NSRunLoop so the Metal compositor can
-        // actually render the frame — sleep() would block the runloop.
         extern void HoldFrameVisible( double seconds );
-        HoldFrameVisible( 3.0 );
+        PresentFrame( );
+        HoldFrameVisible( 0.15 );
     }
 
     Textures->Clear( );
