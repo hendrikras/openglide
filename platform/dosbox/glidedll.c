@@ -2294,3 +2294,88 @@ void FX_ENTRY FX_CALL ConvertAndDownloadRle( GrChipID_t tmu, FxU32 startAddress,
 
 	outp(glideport, _ConvertAndDownloadRle64);
 }
+
+/* ================================================================
+ * Glide 3 exclusive functions
+ * Compiled only when building glide3x.dll (-DGLIDE3)
+ * ================================================================ */
+#ifdef GLIDE3
+
+void FX_ENTRY FX_CALL grFinish( void )
+{
+	p_temp = memory; PPARAM(0)
+	outp(glideport, _grFinish0);
+}
+
+void FX_ENTRY FX_CALL grGet( FxU32 pname, FxU32 plength, FxI32 *params )
+{
+	FxBool dummy;
+	p_temp = memory; PPARAM(&dummy)
+	IPARAM(pname);
+	IPARAM(plength);
+	PPARAM(params);
+	outp(glideport, _grGet12);
+}
+
+/* grGetString: host writes string into s_buf; return pointer to s_buf.
+ * param[1] = guest address of s_buf (destination for host to write into)
+ * param[2] = pname */
+static char s_grGetString_buf[256];
+const char * FX_ENTRY FX_CALL grGetString( FxU32 pname )
+{
+	FxBool dummy;
+	p_temp = memory; PPARAM(&dummy)
+	PPARAM(s_grGetString_buf);
+	IPARAM(pname);
+	outp(glideport, _grGetString4);
+	inp(glideport);  /* consume status byte */
+	return s_grGetString_buf;
+}
+
+/* Trivial noops — implemented entirely in the guest */
+void FX_ENTRY FX_CALL grReset( FxU32 what )
+{
+	(void)what;
+}
+
+void * FX_ENTRY FX_CALL grGetProcAddress( char *procName )
+{
+	(void)procName;
+	return NULL;
+}
+
+void FX_ENTRY FX_CALL grEnable( FxU32 mode )
+{
+	(void)mode;
+}
+
+void FX_ENTRY FX_CALL grDisable( FxU32 mode )
+{
+	(void)mode;
+}
+
+void FX_ENTRY FX_CALL grCoordinateSpace( FxU32 mode )
+{
+	(void)mode;
+}
+
+void FX_ENTRY FX_CALL grDepthRange( float n, float f )
+{
+	FxBool dummy;
+	p_temp = memory; PPARAM(&dummy)
+	FPARAM(*(int*)&n);
+	FPARAM(*(int*)&f);
+	outp(glideport, _grDepthRange8);
+}
+
+void FX_ENTRY FX_CALL grViewport( int x, int y, int width, int height )
+{
+	p_temp = memory; PPARAM(0)
+	IPARAM(x);
+	IPARAM(y);
+	IPARAM(width);
+	IPARAM(height);
+	outp(glideport, _grViewport16);
+}
+
+#endif /* GLIDE3 */

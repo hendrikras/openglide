@@ -173,7 +173,14 @@ extern void GLIDE_DisableScreen(void);
 #define	_guTexMemReset0			127	// void guTexMemReset(void)
 #define	_guTexSource4			128	// void guTexSource(GrMipMapId_t mmid)
 #define	_ConvertAndDownloadRle64	129	// void ConvertAndDownloadRle(GrChipID_t tmu, FxU32 startAddress, GrLOD_t thisLod, GrLOD_t largeLod, GrAspectRatio_t aspectRatio, GrTextureFormat_t format, FxU32 evenOdd, FxU8 *bm_data, long  bm_h, FxU32 u0, FxU32 v0, FxU32 width, FxU32 height, FxU32 dest_width, FxU32 dest_height, FxU16 *tlut)
-#define GLIDE_MAX			129
+
+/* Glide 3 exclusive functions (indices 130+) */
+#define	_grFinish0			130	// void grFinish(void)
+#define	_grGet12			131	// void grGet(FxU32 pname, FxU32 plength, FxI32 *params)
+#define	_grGetString4			132	// const char* grGetString(FxU32 pname)
+#define	_grDepthRange8			133	// void grDepthRange(FxFloat n, FxFloat f)
+#define	_grViewport16			134	// void grViewport(FxI32 x, FxI32 y, FxI32 width, FxI32 height)
+#define GLIDE_MAX			134
 
 #endif // __3DFX_H__
 

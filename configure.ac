@@ -83,6 +83,16 @@ case "$host" in
 esac
 AM_CONDITIONAL([IS_MACOS], [test x$build_macos = xyes])
 
+dnl Glide 3 support
+AC_ARG_ENABLE(glide3,
+    AC_HELP_STRING([--enable-glide3],[Build libglide3x instead of libglide2x (Glide 3 support)]),
+    enable_glide3=$enableval, enable_glide3=no)
+
+if test x$enable_glide3 = xyes ; then
+    CXXFLAGS="$CXXFLAGS -DGLIDE3"
+fi
+AM_CONDITIONAL([ENABLE_GLIDE3], [test x$enable_glide3 = xyes])
+
 dnl OS flag define test
 osflag=""
 case "$host" in

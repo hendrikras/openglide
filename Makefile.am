@@ -8,17 +8,7 @@ AUTOMAKE_OPTIONS = foreign
 SUBDIRS=platform
 EXTRA_DIST=splash.dat banner.dat
 
-lib_LTLIBRARIES = libglide2x.la
-
-libglide2xincludedir = $(includedir)/openglide
-libglide2xinclude_HEADERS = \
-sdk2_glide.h \
-sdk2_3dfx.h \
-sdk2_glidesys.h \
-sdk2_glideutl.h \
-sdk2_sst1vid.h
-
-libglide2x_la_SOURCES = \
+COMMON_SOURCES = \
 grguDepth.cpp \
 grguMisc.cpp \
 grgu3df.cpp \
@@ -27,6 +17,7 @@ grguSstGlide.cpp \
 grguFog.cpp \
 grguTex.cpp \
 grguLfb.cpp \
+grguGlide3.cpp \
 GLRender.cpp \
 OGLFogTables.cpp \
 OGLTextureTables.cpp \
@@ -52,13 +43,36 @@ PGTexture.h \
 PGUTexture.h \
 TexDB.h
 
-# We substitute the libtool-specific library version in configure.in.
-libglide2x_la_LDFLAGS = -no-undefined -version-info $(LIBVERSION) $(DLLFLAGS)
-
 if IS_MACOS
-libglide2x_la_LIBADD = ./platform/macos/libmacos.la ./platform/sdl/libsdl.la ./platform/windows/libwindows.la
+COMMON_LIBADD = ./platform/macos/libmacos.la ./platform/sdl/libsdl.la ./platform/windows/libwindows.la
 else
-libglide2x_la_LIBADD = ./platform/linux/libplatform.la ./platform/sdl/libsdl.la ./platform/windows/libwindows.la
+COMMON_LIBADD = ./platform/linux/libplatform.la ./platform/sdl/libsdl.la ./platform/windows/libwindows.la
+endif
+
+if ENABLE_GLIDE3
+lib_LTLIBRARIES = libglide3x.la
+libglide3xincludedir = $(includedir)/openglide
+libglide3xinclude_HEADERS = \
+sdk2_glide.h \
+sdk2_3dfx.h \
+sdk2_glidesys.h \
+sdk2_glideutl.h \
+sdk2_sst1vid.h
+libglide3x_la_SOURCES = $(COMMON_SOURCES)
+libglide3x_la_LDFLAGS = -no-undefined -version-info $(LIBVERSION) $(DLLFLAGS)
+libglide3x_la_LIBADD = $(COMMON_LIBADD)
+else
+lib_LTLIBRARIES = libglide2x.la
+libglide2xincludedir = $(includedir)/openglide
+libglide2xinclude_HEADERS = \
+sdk2_glide.h \
+sdk2_3dfx.h \
+sdk2_glidesys.h \
+sdk2_glideutl.h \
+sdk2_sst1vid.h
+libglide2x_la_SOURCES = $(COMMON_SOURCES)
+libglide2x_la_LDFLAGS = -no-undefined -version-info $(LIBVERSION) $(DLLFLAGS)
+libglide2x_la_LIBADD = $(COMMON_LIBADD)
 endif
 
 install-data-hook:
@@ -67,9 +81,19 @@ install-data-hook:
 
 install-exec-hook:
 if IS_MACOS
+if ENABLE_GLIDE3
+	cd $(DESTDIR)$(libdir) && \
+		$(LN_S) -f libglide3x.dylib libglide.3.dylib
+else
 	cd $(DESTDIR)$(libdir) && \
 		$(LN_S) -f libglide2x.dylib libglide.2.dylib
+endif
+else
+if ENABLE_GLIDE3
+	cd $(DESTDIR)$(libdir) && \
+		$(LN_S) -f libglide3x.so libglide.so.3
 else
 	cd $(DESTDIR)$(libdir) && \
 		$(LN_S) -f libglide2x.so libglide.so.2
+endif
 endif

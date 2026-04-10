@@ -1,0 +1,31 @@
+
+    grFinish = _grFinish@0
+    grFinish@0 = _grFinish@0
+    _grFinish@0
+    grGet = _grGet@12
+    grGet@12 = _grGet@12
+    _grGet@12
+    grGetString = _grGetString@4
+    grGetString@4 = _grGetString@4
+    _grGetString@4
+    grReset = _grReset@4
+    grReset@4 = _grReset@4
+    _grReset@4
+    grGetProcAddress = _grGetProcAddress@4
+    grGetProcAddress@4 = _grGetProcAddress@4
+    _grGetProcAddress@4
+    grEnable = _grEnable@4
+    grEnable@4 = _grEnable@4
+    _grEnable@4
+    grDisable = _grDisable@4
+    grDisable@4 = _grDisable@4
+    _grDisable@4
+    grCoordinateSpace = _grCoordinateSpace@4
+    grCoordinateSpace@4 = _grCoordinateSpace@4
+    _grCoordinateSpace@4
+    grDepthRange = _grDepthRange@8
+    grDepthRange@8 = _grDepthRange@8
+    _grDepthRange@8
+    grViewport = _grViewport@16
+    grViewport@16 = _grViewport@16
+    _grViewport@16
