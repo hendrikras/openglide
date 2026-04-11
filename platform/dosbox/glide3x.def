@@ -29,3 +29,27 @@
     grViewport = _grViewport@16
     grViewport@16 = _grViewport@16
     _grViewport@16
+    guGammaCorrectionRGB = _guGammaCorrectionRGB@12
+    guGammaCorrectionRGB@12 = _guGammaCorrectionRGB@12
+    _guGammaCorrectionRGB@12
+    grTexDownloadTable = _grTexDownloadTable@8
+    grTexDownloadTable@8 = _grTexDownloadTable@8
+    _grTexDownloadTable@8
+    grSelectContext = _grSelectContext@4
+    grSelectContext@4 = _grSelectContext@4
+    _grSelectContext@4
+    grQueryResolutions = _grQueryResolutions@8
+    grQueryResolutions@8 = _grQueryResolutions@8
+    _grQueryResolutions@8
+    grSstWinClose = _grSstWinClose@4
+    grSstWinClose@4 = _grSstWinClose@4
+    _grSstWinClose@4
+    grVertexLayout = _grVertexLayout@12
+    grVertexLayout@12 = _grVertexLayout@12
+    _grVertexLayout@12
+    grDrawVertexArray = _grDrawVertexArray@12
+    grDrawVertexArray@12 = _grDrawVertexArray@12
+    _grDrawVertexArray@12
+    grDrawVertexArrayLinear = _grDrawVertexArrayLinear@16
+    grDrawVertexArrayLinear@16 = _grDrawVertexArrayLinear@16
+    _grDrawVertexArrayLinear@16

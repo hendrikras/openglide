@@ -180,7 +180,15 @@ extern void GLIDE_DisableScreen(void);
 #define	_grGetString4			132	// const char* grGetString(FxU32 pname)
 #define	_grDepthRange8			133	// void grDepthRange(FxFloat n, FxFloat f)
 #define	_grViewport16			134	// void grViewport(FxI32 x, FxI32 y, FxI32 width, FxI32 height)
-#define GLIDE_MAX			134
+#define	_guGammaCorrectionRGB12		135	// void guGammaCorrectionRGB(FxFloat red, FxFloat green, FxFloat blue)
+#define	_grTexDownloadTable8		136	// void grTexDownloadTable(GrTexTable_t type, void *data) [Glide3: no tmu]
+#define	_grSelectContext4		137	// FxBool grSelectContext(GrContext_t context)
+#define	_grQueryResolutions8		138	// FxBool grQueryResolutions(const GrResolution *tmpl, GrResolution *out)
+#define	_grSstWinClose4			139	// FxBool grSstWinClose(GrContext_t context) [Glide3: has context param]
+#define	_grVertexLayout12		140	// void grVertexLayout(FxU32 param, FxI32 offset, FxU32 mode)
+#define	_grDrawVertexArray12		141	// void grDrawVertexArray(FxU32 mode, FxU32 count, void *pointers)
+#define	_grDrawVertexArrayLinear16	142	// void grDrawVertexArrayLinear(FxU32 mode, FxU32 count, void *pointers, FxU32 stride)
+#define GLIDE_MAX			142
 
 #endif // __3DFX_H__
 

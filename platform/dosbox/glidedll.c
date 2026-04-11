@@ -1545,7 +1545,7 @@ void FX_ENTRY FX_CALL grTexDownloadMipMapLevelPartial( GrChipID_t tmu, FxU32 sta
 void FX_ENTRY FX_CALL grTexDownloadTable( GrChipID_t tmu, GrTexTable_t type, void *data )
 {
 	p_temp = memory; PPARAM(0)
-	
+
 	OUTPUTDEBUG("grTexDownloadTable Called (value: %d)", _grTexDownloadTable12);
 
 	IPARAM(tmu);
@@ -1558,7 +1558,7 @@ void FX_ENTRY FX_CALL grTexDownloadTable( GrChipID_t tmu, GrTexTable_t type, voi
 void FX_ENTRY FX_CALL grTexDownloadTablePartial( GrChipID_t tmu, GrTexTable_t type, void *data, int start, int end )
 {
 	p_temp = memory; PPARAM(0)
-	
+
 	OUTPUTDEBUG("grTexDownloadTablePartial Called (value: %d)", _grTexDownloadTablePartial20);
 
 	IPARAM(tmu);
@@ -2376,6 +2376,95 @@ void FX_ENTRY FX_CALL grViewport( int x, int y, int width, int height )
 	IPARAM(width);
 	IPARAM(height);
 	outp(glideport, _grViewport16);
+}
+
+void FX_ENTRY FX_CALL guGammaCorrectionRGB( float red, float green, float blue )
+{
+	p_temp = memory; PPARAM(0)
+	FPARAM(*(int*)&red);
+	FPARAM(*(int*)&green);
+	FPARAM(*(int*)&blue);
+	outp(glideport, _guGammaCorrectionRGB12);
+}
+
+/* Glide 3: grTexDownloadTable without tmu parameter.
+ * Named grTexDownloadTable_g3 internally to avoid conflict with the
+ * 3-param Glide 2 version above; glide3x_exports.s renames it to
+ * the public _grTexDownloadTable@8 export. */
+void FX_ENTRY FX_CALL grTexDownloadTable_g3( GrTexTable_t type, void *data )
+{
+	p_temp = memory; PPARAM(0)
+	IPARAM(type);
+	TPARAM(data);
+	outp(glideport, _grTexDownloadTable8);
+}
+
+FxBool FX_ENTRY FX_CALL grSelectContext( FxU32 context )
+{
+	p_temp = memory; PPARAM(0)
+	IPARAM(context);
+	outp(glideport, _grSelectContext4);
+	return FXTRUE;
+}
+
+/* grQueryResolutions: iterator — FXTRUE = "here is a result", FXFALSE = "done".
+ * We report one 640x480@60Hz entry and then stop.
+ * Implemented entirely guest-side; no port call needed. */
+FxBool FX_ENTRY FX_CALL grQueryResolutions( const void *resTemplate, void *output )
+{
+	static int s_qr_done = 0;
+	if ( s_qr_done ) {
+		s_qr_done = 0;   /* reset for next round of calls */
+		return FXFALSE;
+	}
+	if ( output ) {
+		/* GrResolution: { GrScreenResolution_t, GrScreenRefresh_t, int nColor, int nAux } */
+		int *r = (int *)output;
+		r[0] = 0x7;  /* GR_RESOLUTION_640x480 */
+		r[1] = 0x0;  /* GR_REFRESH_60Hz       */
+		r[2] = 2;    /* numColorBuffers        */
+		r[3] = 1;    /* numAuxBuffers          */
+	}
+	s_qr_done = 1;
+	return FXTRUE;
+}
+
+void FX_ENTRY FX_CALL grVertexLayout( FxU32 param, FxI32 offset, FxU32 mode )
+{
+	p_temp = memory; PPARAM(0)
+	IPARAM(param);
+	IPARAM(offset);
+	IPARAM(mode);
+	outp(glideport, _grVertexLayout12);
+}
+
+void FX_ENTRY FX_CALL grDrawVertexArray( FxU32 mode, FxU32 count, void *pointers )
+{
+	p_temp = memory; PPARAM(0)
+	IPARAM(mode);
+	IPARAM(count);
+	PPARAM(pointers);
+	outp(glideport, _grDrawVertexArray12);
+}
+
+void FX_ENTRY FX_CALL grDrawVertexArrayLinear( FxU32 mode, FxU32 count, void *pointers, FxU32 stride )
+{
+	p_temp = memory; PPARAM(0)
+	IPARAM(mode);
+	IPARAM(count);
+	PPARAM(pointers);
+	IPARAM(stride);
+	outp(glideport, _grDrawVertexArrayLinear16);
+}
+
+/* Glide 3: grSstWinClose takes a GrContext_t param; Glide 2 version takes void.
+ * Named grSstWinClose_g3 to avoid conflict; glide3x_exports.s exports as _grSstWinClose@4. */
+FxBool FX_ENTRY FX_CALL grSstWinClose_g3( FxU32 context )
+{
+	(void)context;
+	p_temp = memory; PPARAM(0)
+	outp(glideport, _grSstWinClose4);
+	return FXTRUE;
 }
 
 #endif /* GLIDE3 */

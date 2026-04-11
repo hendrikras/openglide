@@ -81,3 +81,68 @@ __grViewport@16:
 .section .drectve
 .ascii " -export:\"_grViewport@16\""
 .text
+
+.global __guGammaCorrectionRGB@12
+__guGammaCorrectionRGB@12:
+    jmp _guGammaCorrectionRGB@12
+
+.section .drectve
+.ascii " -export:\"_guGammaCorrectionRGB@12\""
+.text
+
+.global __grTexDownloadTable@8
+__grTexDownloadTable@8:
+    jmp _grTexDownloadTable_g3@8
+
+.section .drectve
+.ascii " -export:\"_grTexDownloadTable@8\""
+.text
+
+.global __grSelectContext@4
+__grSelectContext@4:
+    jmp _grSelectContext@4
+
+.section .drectve
+.ascii " -export:\"_grSelectContext@4\""
+.text
+
+.global __grQueryResolutions@8
+__grQueryResolutions@8:
+    jmp _grQueryResolutions@8
+
+.section .drectve
+.ascii " -export:\"_grQueryResolutions@8\""
+.text
+
+.global __grSstWinClose@4
+__grSstWinClose@4:
+    jmp _grSstWinClose_g3@4
+
+.section .drectve
+.ascii " -export:\"_grSstWinClose@4\""
+.text
+
+.global __grVertexLayout@12
+__grVertexLayout@12:
+    jmp _grVertexLayout@12
+
+.section .drectve
+.ascii " -export:\"_grVertexLayout@12\""
+.text
+
+.global __grDrawVertexArray@12
+__grDrawVertexArray@12:
+    jmp _grDrawVertexArray@12
+
+.section .drectve
+.ascii " -export:\"_grDrawVertexArray@12\""
+.text
+
+.global __grDrawVertexArrayLinear@16
+__grDrawVertexArrayLinear@16:
+    jmp _grDrawVertexArrayLinear@16
+
+.section .drectve
+.ascii " -export:\"_grDrawVertexArrayLinear@16\""
+.text
+

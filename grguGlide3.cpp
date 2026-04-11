@@ -11,6 +11,7 @@
 
 #include "GlOgl.h"
 #include "GLRender.h"
+#include "platform/window.h"
 
 //*************************************************
 //* Glide 3 draw wrappers (void* instead of GrVertex*)
@@ -185,6 +186,81 @@ grCoordinateSpace( GrCoordinateSpaceMode_t mode )
     GlideMsg( "grCoordinateSpace( %u )\n", mode );
 #endif
     (void)mode;
+}
+
+//*************************************************
+//* guGammaCorrectionRGB - per-channel gamma adjust
+//*************************************************
+FX_ENTRY void FX_CALL
+guGammaCorrectionRGB( FxFloat red, FxFloat green, FxFloat blue )
+{
+#ifdef OGL_DONE
+    GlideMsg( "guGammaCorrectionRGB( %f, %f, %f )\n", red, green, blue );
+#endif
+    // Collapse to a single value; SetGamma is a no-op on macOS
+    SetGamma( ( red + green + blue ) / 3.0f );
+}
+
+//*************************************************
+//* grVertexLayout - declare vertex component layout
+//*************************************************
+FX_ENTRY void FX_CALL
+grVertexLayout( FxU32 param, FxI32 offset, FxU32 mode )
+{
+#ifdef OGL_DONE
+    GlideMsg( "grVertexLayout( %u, %d, %u )\n", param, offset, mode );
+#endif
+    (void)param; (void)offset; (void)mode;
+}
+
+//*************************************************
+//* grDrawVertexArray - draw vertex pointer array
+//*************************************************
+FX_ENTRY void FX_CALL
+grDrawVertexArray( FxU32 mode, FxU32 count, void *pointers )
+{
+#ifdef OGL_DONE
+    GlideMsg( "grDrawVertexArray( %u, %u, --- )\n", mode, count );
+#endif
+    (void)mode; (void)count; (void)pointers;
+}
+
+//*************************************************
+//* grDrawVertexArrayLinear - draw packed vertex array
+//*************************************************
+FX_ENTRY void FX_CALL
+grDrawVertexArrayLinear( FxU32 mode, FxU32 count, void *pointers, FxU32 stride )
+{
+#ifdef OGL_DONE
+    GlideMsg( "grDrawVertexArrayLinear( %u, %u, ---, %u )\n", mode, count, stride );
+#endif
+    (void)mode; (void)count; (void)pointers; (void)stride;
+}
+
+//*************************************************
+//* grQueryResolutions - enumerate display resolutions (none reported)
+//*************************************************
+FX_ENTRY FxBool FX_CALL
+grQueryResolutions( const void *resTemplate, void *output )
+{
+#ifdef OGL_DONE
+    GlideMsg( "grQueryResolutions()\n" );
+#endif
+    (void)resTemplate; (void)output;
+    return FXFALSE;
+}
+
+//*************************************************
+//* grSelectContext - select rendering context (noop: single context)
+//*************************************************
+FX_ENTRY FxBool FX_CALL
+grSelectContext( FxU32 context )
+{
+#ifdef OGL_DONE
+    GlideMsg( "grSelectContext( %u )\n", context );
+#endif
+    (void)context;
+    return FXTRUE;
 }
 
 //*************************************************

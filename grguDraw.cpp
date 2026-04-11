@@ -16,6 +16,7 @@
 //*************************************************
 //* Draws a Triangle on the screen
 //*************************************************
+#ifndef GLIDE3
 FX_ENTRY void FX_CALL
 grDrawTriangle( const GrVertex *a, const GrVertex *b, const GrVertex *c )
 {
@@ -31,6 +32,7 @@ grDrawTriangle( const GrVertex *a, const GrVertex *b, const GrVertex *c )
         glFlush( );
     }
 }
+#endif /* !GLIDE3 */
 
 //*************************************************
 //* Draws a Triangle on the screen
@@ -57,13 +59,14 @@ grDrawPlanarPolygonVertexList( int nVertices, const GrVertex vlist[] )
 //*************************************************
 //* Draws a Line on the screen
 //*************************************************
+#ifndef GLIDE3
 FX_ENTRY void FX_CALL
 grDrawLine( const GrVertex *a, const GrVertex *b )
 {
 #ifdef OGL_CRITICAL
     GlideMsg("grDrawLine( ---, --- )\n");
 #endif
-    
+
    /*
     * RenderAddLine actually renders the line, so
     * we must render the queued triangles first to
@@ -85,6 +88,7 @@ grDrawPoint( const GrVertex *a )
 
     RenderAddPoint( a, true );
 }
+#endif /* !GLIDE3 */
 
 //*************************************************
 //* Draw a convex non-planar polygon
