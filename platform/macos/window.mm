@@ -164,6 +164,12 @@ bool InitialiseOpenGLWindow(FxU wnd, int x, int y, int width, int height)
         [s_context makeCurrentContext];
         ogllog("OpenGLide: OpenGL context ready, renderer=%s\n",
                 (const char*)glGetString(GL_RENDERER));
+        // Diagnostic: flash green to verify swap chain works
+        glClearColor(0.0f, 1.0f, 0.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        glFinish();
+        [s_context flushBuffer];
+        ogllog("OpenGLide: diagnostic green flash done\n");
     } else {
         ogllog("OpenGLide: InitialiseOpenGLWindow FAILED\n");
     }

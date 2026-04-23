@@ -86,8 +86,19 @@ typedef struct { float r, g, b, a; } FxColor4;
 #elif defined(__DJGPP__)
 #  define FX_ENTRY extern
 #  define FX_CALL
+#elif defined(__APPLE__)
+#  ifdef __cplusplus
+#    define FX_ENTRY extern "C"
+#  else
+#    define FX_ENTRY extern
+#  endif
+#  define FX_CALL
 #elif defined(__unix__)
-#  define FX_ENTRY extern
+#  ifdef __cplusplus
+#    define FX_ENTRY extern "C"
+#  else
+#    define FX_ENTRY extern
+#  endif
 #  define FX_CALL
 #elif defined(__MWERKS__)
 #  if macintosh

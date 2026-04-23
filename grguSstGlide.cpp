@@ -487,8 +487,6 @@ grSstWinClose( void )
     // The brief hold lets DOSBox-X's timer system settle after the Glide session,
     // which is required for the guest OS to proceed to the next session.
     {
-        extern void PresentFrame( void );
-        extern void HoldFrameVisible( double seconds );
         PresentFrame( );
         HoldFrameVisible( 0.15 );
     }

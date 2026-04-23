@@ -458,7 +458,7 @@ bool PGTexture::MakeReady( void )
                 OGL_LOAD_CREATE_TEXTURE( 4, GL_BGRA_EXT, GL_UNSIGNED_BYTE, m_tex_temp );
             }
             break;
-            
+
         case GR_TEXFMT_AP_88:
             if ( use_two_textures )
             {

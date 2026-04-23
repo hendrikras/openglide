@@ -53,3 +53,6 @@
     grDrawVertexArrayLinear = _grDrawVertexArrayLinear@16
     grDrawVertexArrayLinear@16 = _grDrawVertexArrayLinear@16
     _grDrawVertexArrayLinear@16
+    grTexManAddress = _grTexManAddress@4
+    grTexManAddress@4 = _grTexManAddress@4
+    _grTexManAddress@4

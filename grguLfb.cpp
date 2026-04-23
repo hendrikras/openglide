@@ -27,9 +27,7 @@ grLfbLock( GrLock_t dwType,
            FxBool bPixelPipeline, 
            GrLfbInfo_t *lfbInfo )
 {
-#ifdef OGL_CRITICAL
-    GlideMsg( "grLfbLock( %d, %d, %d, %d, %d, --- )\n", dwType, dwBuffer, dwWriteMode, dwOrigin, bPixelPipeline ); 
-#endif
+    { static int _n=0; if(_n<20){_n++; GlideMsg( "grLfbLock( type=%d buf=%d mode=%d origin=%d pipe=%d ) #%d\n", dwType, dwBuffer, dwWriteMode, dwOrigin, bPixelPipeline, _n ); } }
 
     RenderDrawTriangles( );
 

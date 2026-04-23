@@ -146,3 +146,11 @@ __grDrawVertexArrayLinear@16:
 .ascii " -export:\"_grDrawVertexArrayLinear@16\""
 .text
 
+.global __grTexManAddress@4
+__grTexManAddress@4:
+    jmp _grTexManAddress@4
+
+.section .drectve
+.ascii " -export:\"_grTexManAddress@4\""
+.text
+

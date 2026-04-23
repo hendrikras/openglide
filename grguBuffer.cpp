@@ -11,6 +11,7 @@
 //**************************************************************
 
 #include <stdio.h>
+#include <string.h>
 
 #include "GlOgl.h"
 #include "GLRender.h"
@@ -27,9 +28,7 @@ void ConvertColorF( GrColor_t GlideColor, float &R, float &G, float &B, float &A
 FX_ENTRY void FX_CALL
 grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth )
 {
-#if defined( OGL_PARTDONE ) || defined( OGL_COMBINE )
-    GlideMsg( "grBufferClear( %d, %d, %d )\n", color, alpha, depth );
-#endif
+    { static int _n=0; if(_n<3) { _n++; GlideMsg( "grBufferClear( 0x%X, %d, %d ) #%d\n", color, alpha, depth, _n ); } }
 
     static GrColor_t    old_color = 0;
     static float        BR = 0.0f,
@@ -41,6 +40,13 @@ grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth )
     Bits = 0;
 
     RenderDrawTriangles( );
+
+    // Reset LFB DstBuffer to sentinel so autoblit only renders within-frame writes
+    if ( Glide.DstBuffer.Address )
+    {
+        for ( FxU32 _i = 0; _i < Glide.WindowTotalPixels; _i++ )
+            Glide.DstBuffer.Address[ _i ] = 0x07FF;
+    }
 
     if ( OpenGL.ColorMask )
     {
@@ -80,24 +86,15 @@ grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth )
 FX_ENTRY void FX_CALL
 grBufferSwap( int swap_interval )
 {
-#if defined( OGL_PARTDONE ) || defined( OGL_COMBINE )
-    GlideMsg( "grBufferSwap( %d )\n", swap_interval );
-#endif
+    // Auto-blit disabled: game writes 32-bit DWORD data to the LFB page handler;
+    // that data is ARGB8888 split into two RGB565 words per DWORD, producing noise.
+    // The game's real rendering is all 3D triangles via grDrawTriangle.
 
     RenderDrawTriangles( );
+
     glFlush( );
 
-    // Auto-blit: if the game wrote directly to DstBuffer (no grLfbLock), render it now
-    if ( !Glide.DstBuffer.Lock && Glide.DstBuffer.Address )
     {
-        Glide.DstBuffer.Lock          = true;
-        Glide.DstBuffer.Buffer        = GR_BUFFER_BACKBUFFER;
-        Glide.DstBuffer.PixelPipeline = FXFALSE;
-        grLfbUnlock( GR_LFB_WRITE_ONLY, GR_BUFFER_BACKBUFFER );
-    }
-
-    {
-        extern void PresentFrame( void );
         PresentFrame( );
     }
 

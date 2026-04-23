@@ -18,6 +18,38 @@
 
 // Functions
 
+// Glide 3 uses inverted LOD encoding (GR_LOD_LOG2_256=8, GR_LOD_LOG2_1=0)
+// and different aspect ratio encoding (GR_ASPECT_LOG2_1x1=0, GR_ASPECT_LOG2_8x1=3).
+// OpenGLide's texInfo tables use Glide 2 encoding (LOD 0=256x256, aspect 3=1x1).
+// Convert before any table lookup.  Only active in GLIDE3 builds.
+#ifdef GLIDE3
+static inline GrLOD_t lod3to2(GrLOD_t lod)    { return (GrLOD_t)(8 - (int)lod); }
+static inline FxI32   aspect3to2(FxI32 aspect) { return 3 - aspect; }
+static void texinfo3to2(GrTexInfo *dst, const GrTexInfo *src) {
+    *dst = *src;
+    dst->largeLod    = lod3to2(src->largeLod);
+    dst->smallLod    = lod3to2(src->smallLod);
+    dst->aspectRatio = aspect3to2(src->aspectRatio);
+}
+#else
+static inline GrLOD_t lod3to2(GrLOD_t lod)    { return lod; }
+static inline FxI32   aspect3to2(FxI32 aspect) { return aspect; }
+static void texinfo3to2(GrTexInfo *dst, const GrTexInfo *src) { *dst = *src; }
+#endif
+
+// Track palette hash so we only invalidate the texture cache when the
+// palette actually changes between grTexDownloadTable calls.
+static FxU32 s_palette_hash  = 0;
+static bool  s_palette_valid = false;
+
+static FxU32 PaletteHash( const FxU32 *data, int count )
+{
+    FxU32 h = 0;
+    for ( int i = 0; i < count; i++ )
+        h = ( ( h << 5 ) | ( h >> 27 ) ) + data[ i ];
+    return h;
+}
+
 //*************************************************
 //* Return the lowest start address for texture downloads
 //*************************************************
@@ -53,9 +85,8 @@ grTexSource( GrChipID_t tmu,
              FxU32      evenOdd,
              GrTexInfo  *info )
 {
-#ifdef OGL_DONE
-    GlideMsg( "grTexSource( %d, %d, %d, --- )\n", tmu, startAddress, evenOdd );
-#endif
+    GlideMsg( "grTexSource( %d, %d, %d, fmt=%d lod=%d/%d ar=%d )\n", tmu, startAddress, evenOdd,
+        info->format, info->smallLod, info->largeLod, info->aspectRatio );
 
     if ( tmu != GR_TMU0 )
     {
@@ -67,7 +98,9 @@ grTexSource( GrChipID_t tmu,
     Glide.State.TexSource.StartAddress = startAddress;
     Glide.State.TexSource.EvenOdd = evenOdd;
 
-    Textures->Source( startAddress, evenOdd, info );    
+    GrTexInfo info2;
+    texinfo3to2( &info2, info );
+    Textures->Source( startAddress, evenOdd, &info2 );
 }
 
 //*************************************************
@@ -80,7 +113,9 @@ grTexTextureMemRequired( FxU32 dwEvenOdd, GrTexInfo *texInfo )
     GlideMsg( "grTexTextureMemRequired( %u, --- )\n", dwEvenOdd );
 #endif
 
-    return Textures->TextureMemRequired( dwEvenOdd, texInfo );
+    GrTexInfo info2;
+    texinfo3to2( &info2, texInfo );
+    return Textures->TextureMemRequired( dwEvenOdd, &info2 );
 }
 
 //*************************************************
@@ -92,10 +127,8 @@ grTexDownloadMipMap( GrChipID_t tmu,
                      FxU32      evenOdd,
                      GrTexInfo  *info )
 {
-#ifdef OGL_PARTDONE
-    GlideMsg( "grTexDownloadMipMap( %d, %u, %u, --- )\n", tmu, 
-        startAddress, evenOdd );
-#endif
+    GlideMsg( "grTexDownloadMipMap( tmu=%d addr=%u fmt=%d lod=%d/%d ar=%d )\n", tmu,
+        startAddress, info->format, info->smallLod, info->largeLod, info->aspectRatio );
 
     if ( tmu != GR_TMU0 )
     {
@@ -104,8 +137,14 @@ grTexDownloadMipMap( GrChipID_t tmu,
 
     RenderDrawTriangles( );
 
-    info->smallLod = info->largeLod;
-    Textures->DownloadMipMap( startAddress, evenOdd, info );
+    GrTexInfo info2;
+    texinfo3to2( &info2, info );
+    info2.smallLod = info2.largeLod;
+
+    Textures->DownloadMipMap( startAddress, evenOdd, &info2 );
+    // Auto-source: bind this texture immediately so it's active for rendering
+    // even if the game doesn't call grTexSource before drawing.
+    Textures->Source( startAddress, evenOdd, &info2 );
 }
 
 //*************************************************
@@ -130,11 +169,11 @@ grTexDownloadMipMapLevel( GrChipID_t        tmu,
         return;
     }
 
-    static GrTexInfo info;
+    GrTexInfo info;
 
-    info.smallLod       = thisLod;
-    info.largeLod       = largeLod;
-    info.aspectRatio    = aspectRatio;
+    info.smallLod       = lod3to2(thisLod);
+    info.largeLod       = lod3to2(largeLod);
+    info.aspectRatio    = aspect3to2(aspectRatio);
     info.format         = format;
     info.data           = data;
 
@@ -165,9 +204,9 @@ grTexDownloadMipMapLevelPartial( GrChipID_t        tmu,
     }
 
     GrTexInfo info;
-    info.smallLod    = thisLod;
-    info.largeLod    = largeLod;
-    info.aspectRatio = aspectRatio;
+    info.smallLod    = lod3to2(thisLod);
+    info.largeLod    = lod3to2(largeLod);
+    info.aspectRatio = aspect3to2(aspectRatio);
     info.format      = format;
     info.data        = data;
 
@@ -328,11 +367,11 @@ grTexCalcMemRequired( GrLOD_t lodmin, GrLOD_t lodmax,
         lodmin, lodmax, aspect, fmt );
 #endif
 
-    static GrTexInfo texInfo;
-    texInfo.aspectRatio = aspect;
+    GrTexInfo texInfo;
+    texInfo.aspectRatio = aspect3to2(aspect);
     texInfo.format      = fmt;
-    texInfo.largeLod    = lodmax;
-    texInfo.smallLod    = lodmin;
+    texInfo.largeLod    = lod3to2(lodmax);
+    texInfo.smallLod    = lod3to2(lodmin);
 
     return Textures->TextureMemRequired( 0, &texInfo );
 }
@@ -347,10 +386,8 @@ grTexDownloadTablePartial( GrChipID_t   tmu,
                            int          start,
                            int          end )
 {
-#ifdef OGL_PARTDONE
-    GlideMsg( "grTexDownloadTablePartial( %d, %d, ---, %d, %d )\n",
+    GlideMsg( "grTexDownloadTablePartial( tmu=%d type=%d start=%d end=%d )\n",
         tmu, type, start, end );
-#endif
 
     if ( tmu != GR_TMU0 )
     {
@@ -360,6 +397,11 @@ grTexDownloadTablePartial( GrChipID_t   tmu,
     RenderDrawTriangles( );
 
     Textures->DownloadTable( type, (FxU32*)data, start, end + 1 - start );
+
+    // Partial update: palette state is now inconsistent with our cached hash.
+    // Force a clear on the next full grTexDownloadTable call.
+    if ( type == GR_TEXTABLE_PALETTE )
+        s_palette_valid = false;
 }
 
 //*************************************************
@@ -367,12 +409,19 @@ grTexDownloadTablePartial( GrChipID_t   tmu,
 //*************************************************
 FX_ENTRY void FX_CALL
 grTexDownloadTable( GrChipID_t   tmu,
-                    GrTexTable_t type, 
+                    GrTexTable_t type,
                     void         *data )
 {
-#ifdef OGL_PARTDONE
-    GlideMsg( "grTexDownloadTable( %d, %d, --- )\n", tmu, type );
-#endif
+    if ( type == GR_TEXTABLE_PALETTE )
+    {
+        const FxU32 *pal = (const FxU32 *)data;
+        GlideMsg( "grTexDownloadTable( tmu=%d type=PALETTE ) pal[0]=0x%08X pal[1]=0x%08X pal[255]=0x%08X\n",
+            tmu, pal[0], pal[1], pal[255] );
+    }
+    else
+    {
+        GlideMsg( "grTexDownloadTable( tmu=%d type=%d )\n", tmu, type );
+    }
 
     if ( tmu != GR_TMU0 )
     {
@@ -382,6 +431,25 @@ grTexDownloadTable( GrChipID_t   tmu,
     RenderDrawTriangles( );
 
     Textures->DownloadTable( type, (FxU32*)data, 0, 256 );
+
+    // P_8 textures are decoded to RGBA at DownloadMipMap time using the palette
+    // current at that moment. If the palette arrives after the mipmap (as Outlaws
+    // does: DownloadMipMap then DownloadTable), the cached GL texture was baked
+    // with an uninitialized palette. Invalidate the texture cache so the next
+    // Source() call re-decodes from raw pixel data with the correct palette.
+    // Only clear if the palette data actually changed — many games re-send the
+    // same palette before every grTexSource call, so we hash to avoid redundant
+    // glDeleteTextures / glTexImage2D churn every frame.
+    if ( type == GR_TEXTABLE_PALETTE )
+    {
+        FxU32 h = PaletteHash( (const FxU32*)data, 256 );
+        if ( !s_palette_valid || h != s_palette_hash )
+        {
+            s_palette_hash  = h;
+            s_palette_valid = true;
+            Textures->Clear();
+        }
+    }
 }
 
 //*************************************************
@@ -409,11 +477,9 @@ grTexCombine( GrChipID_t tmu,
               FxBool rgb_invert,
               FxBool alpha_invert )
 {
-#if defined( OGL_PARTDONE ) || defined( OGL_COMBINE )
     GlideMsg( "grTexCombine( %d, %d, %d, %d, %d, %d, %d )\n",
-        tmu, rgb_function, rgb_factor, alpha_function, alpha_factor, 
+        tmu, rgb_function, rgb_factor, alpha_function, alpha_factor,
         rgb_invert, alpha_invert );
-#endif
 
 	// Ignoring TMU as we are only emulating Glide and assuming a well behaviored program
 //    if ( tmu != GR_TMU0 )

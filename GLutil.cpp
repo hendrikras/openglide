@@ -13,7 +13,9 @@
 #include <stdarg.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <time.h>
+#include <limits.h>
 
 #include "wrapper_config.h"
 #include "GlOgl.h"
@@ -23,6 +25,10 @@
 #include "platform.h"
 #include "platform/window.h"
 #include "platform/clock.h"
+
+// Absolute path to log file, captured at library init so CWD changes don't affect it
+static char s_log_path[ PATH_MAX ] = "";
+static char s_err_path[ PATH_MAX ] = "";
 
 // Configuration Variables
 ConfigStruct    UserConfig;
@@ -41,6 +47,7 @@ VARARGDECL(void) GlideMsg( const char *szString, ... )
     FILE *fHandle = fopen( GLIDEFILE, "at" );
     if ( !fHandle )
     {
+        va_end( Arg );
         return;
     }
     vfprintf( fHandle, szString, Arg );

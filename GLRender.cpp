@@ -137,6 +137,17 @@ void RenderDrawTriangles( void )
         return;
     }
 
+    // Sync GL depth test with Glide state before drawing; GL state can drift
+    // when grDepthBufferMode is called between RenderDrawTriangles invocations.
+    if ( Glide.State.DepthBufferMode == GR_DEPTHBUFFER_DISABLE )
+    {
+        glDisable( GL_DEPTH_TEST );
+    }
+    else
+    {
+        glEnable( GL_DEPTH_TEST );
+    }
+
     if ( OpenGL.Texture )
     {
         glEnable( GL_TEXTURE_2D );

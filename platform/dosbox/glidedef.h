@@ -188,7 +188,13 @@ extern void GLIDE_DisableScreen(void);
 #define	_grVertexLayout12		140	// void grVertexLayout(FxU32 param, FxI32 offset, FxU32 mode)
 #define	_grDrawVertexArray12		141	// void grDrawVertexArray(FxU32 mode, FxU32 count, void *pointers)
 #define	_grDrawVertexArrayLinear16	142	// void grDrawVertexArrayLinear(FxU32 mode, FxU32 count, void *pointers, FxU32 stride)
-#define GLIDE_MAX			142
+#define	_grEnable4			143
+#define	_grDisable4			144
+#define	_grCoordinateSpace4		145
+#define	_grReset4			146
+#define	_grGetProcAddress4		147
+#define	_grTexManAddress4		148	// FxU32 grTexManAddress(GrChipID_t tmu)
+#define GLIDE_MAX			148
 
 #endif // __3DFX_H__
 

@@ -449,6 +449,8 @@ void FX_ENTRY FX_CALL grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 dep
 
 void FX_ENTRY FX_CALL grDrawTriangle( const GrVertex *a, const GrVertex *b, const GrVertex *c )
 {
+	static int s_tri_logged = 0;
+	if (!s_tri_logged) { w32log("dll: grDrawTriangle (first)\r\n"); s_tri_logged = 1; }
 	p_temp = memory; PPARAM(0)
 
 	OUTPUTDEBUG("grDrawTriangle Called (value: %d)", _grDrawTriangle12);
@@ -2401,6 +2403,7 @@ void FX_ENTRY FX_CALL grTexDownloadTable_g3( GrTexTable_t type, void *data )
 
 FxBool FX_ENTRY FX_CALL grSelectContext( FxU32 context )
 {
+	{ char _buf[48]; wsprintfA(_buf,"dll: grSelectContext ctx=%u\r\n",(unsigned)context); w32log(_buf); }
 	p_temp = memory; PPARAM(0)
 	IPARAM(context);
 	outp(glideport, _grSelectContext4);
@@ -2431,6 +2434,7 @@ FxBool FX_ENTRY FX_CALL grQueryResolutions( const void *resTemplate, void *outpu
 
 void FX_ENTRY FX_CALL grVertexLayout( FxU32 param, FxI32 offset, FxU32 mode )
 {
+	w32log("dll: grVertexLayout\r\n");
 	p_temp = memory; PPARAM(0)
 	IPARAM(param);
 	IPARAM(offset);
@@ -2440,6 +2444,7 @@ void FX_ENTRY FX_CALL grVertexLayout( FxU32 param, FxI32 offset, FxU32 mode )
 
 void FX_ENTRY FX_CALL grDrawVertexArray( FxU32 mode, FxU32 count, void *pointers )
 {
+	w32log("dll: grDrawVertexArray\r\n");
 	p_temp = memory; PPARAM(0)
 	IPARAM(mode);
 	IPARAM(count);
@@ -2449,6 +2454,7 @@ void FX_ENTRY FX_CALL grDrawVertexArray( FxU32 mode, FxU32 count, void *pointers
 
 void FX_ENTRY FX_CALL grDrawVertexArrayLinear( FxU32 mode, FxU32 count, void *pointers, FxU32 stride )
 {
+	w32log("dll: grDrawVertexArrayLinear\r\n");
 	p_temp = memory; PPARAM(0)
 	IPARAM(mode);
 	IPARAM(count);
@@ -2465,6 +2471,16 @@ FxBool FX_ENTRY FX_CALL grSstWinClose_g3( FxU32 context )
 	p_temp = memory; PPARAM(0)
 	outp(glideport, _grSstWinClose4);
 	return FXTRUE;
+}
+
+/* grTexManAddress: return managed texture start address for a TMU (always 0). */
+FxU32 FX_ENTRY FX_CALL grTexManAddress( GrChipID_t tmu )
+{
+	FxU32 ret = 0;
+	p_temp = memory; PPARAM(&ret)
+	IPARAM(tmu);
+	outp(glideport, _grTexManAddress4);
+	return ret;
 }
 
 #endif /* GLIDE3 */

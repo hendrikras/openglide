@@ -115,10 +115,8 @@ grColorCombine( GrCombineFunction_t function, GrCombineFactor_t factor,
                 GrCombineLocal_t local, GrCombineOther_t other,
                 FxBool invert )
 {
-#if defined( OGL_PARTDONE ) || defined( OGL_COMBINE )
     GlideMsg( "grColorCombine( %d, %d, %d, %d, %s )\n",
         function, factor, local, other, invert ? "TRUE" : "FALSE" );
-#endif
 
     RenderDrawTriangles( );
 
@@ -169,14 +167,14 @@ grColorCombine( GrCombineFunction_t function, GrCombineFactor_t factor,
         glTexEnvi( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_BLEND );
     }
     else
-/*    if (( Glide.State.ColorCombineFactor == GR_COMBINE_FACTOR_ONE ) &&
+    if (( Glide.State.ColorCombineFactor == GR_COMBINE_FACTOR_ONE ) &&
         ( Glide.State.ColorCombineOther == GR_COMBINE_OTHER_TEXTURE ) &&
-        ( ( Glide.State.ColorCombineFunction == GR_COMBINE_FUNCTION_SCALE_OTHER_ADD_LOCAL_ALPHA ) || 
+        ( ( Glide.State.ColorCombineFunction == GR_COMBINE_FUNCTION_SCALE_OTHER_ADD_LOCAL_ALPHA ) ||
         ( Glide.State.ColorCombineFunction == GR_COMBINE_FUNCTION_SCALE_OTHER_ADD_LOCAL ) ) )
     {
         glTexEnvi( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_ADD );
     }
-    else*/
+    else
     {
         glTexEnvi( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );
     }
@@ -328,10 +326,8 @@ FX_ENTRY void FX_CALL
 grAlphaBlendFunction( GrAlphaBlendFnc_t rgb_sf,   GrAlphaBlendFnc_t rgb_df,
                       GrAlphaBlendFnc_t alpha_sf, GrAlphaBlendFnc_t alpha_df )
 {
-#ifdef OGL_PARTDONE
     GlideMsg( "grAlphaBlendFunction( %d, %d, %d, %d )\n",
         rgb_sf, rgb_df, alpha_sf, alpha_df );
-#endif
 
     RenderDrawTriangles( );
 
