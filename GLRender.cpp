@@ -137,16 +137,10 @@ void RenderDrawTriangles( void )
         return;
     }
 
-    // Sync GL depth test with Glide state before drawing; GL state can drift
-    // when grDepthBufferMode is called between RenderDrawTriangles invocations.
-    if ( Glide.State.DepthBufferMode == GR_DEPTHBUFFER_DISABLE )
-    {
-        glDisable( GL_DEPTH_TEST );
-    }
-    else
-    {
-        glEnable( GL_DEPTH_TEST );
-    }
+    // W-buffer mode stores oow (1/w) as GL z, which inverts the normal depth ordering:
+    // larger oow = closer, but GL_LESS passes smaller z. Disable depth test here and
+    // let draw-order determine visibility; the game's back-to-front submission is correct.
+    glDisable( GL_DEPTH_TEST );
 
     if ( OpenGL.Texture )
     {
