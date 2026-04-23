@@ -247,9 +247,13 @@ grSstWinOpen(   FxU hwnd,
                 int num_buffers,
                 int num_aux_buffers )
 {
+    // DOSBox-X forwards grSstWinOpen on every guest-side call but ignores closes,
+    // resulting in ~7 redundant opens during startup. Tearing down and recreating
+    // the NSWindow + NSOpenGLContext + texture cache each time costs ~seconds on
+    // Apple Silicon (Metal-backed OpenGL). Skip the reinit when already open.
     if ( OpenGL.WinOpen )
     {
-        grSstWinClose( );
+        return FXTRUE;
     }
 
 #ifdef OGL_DONE

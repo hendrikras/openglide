@@ -217,12 +217,9 @@ void ResetScreenMode()        {}
 
 void PresentFrame()
 {
-    // glFinish ensures all GL commands are complete before SwapBuffers is called.
-    // Do NOT call [s_context flushBuffer] here — that causes a double-flush per
-    // frame (grBufferSwap calls PresentFrame then SwapBuffers). SwapBuffers does
-    // the actual present.
-    if (!s_context) return;
-    glFinish();
+    // No-op: [NSOpenGLContext flushBuffer] in SwapBuffers already syncs.
+    // Calling glFinish here doubled per-frame sync cost on Metal-backed OpenGL,
+    // where each blocking sync costs several ms.
 }
 
 void HoldFrameVisible( double seconds )

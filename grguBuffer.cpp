@@ -41,13 +41,6 @@ grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth )
 
     RenderDrawTriangles( );
 
-    // Reset LFB DstBuffer to sentinel so autoblit only renders within-frame writes
-    if ( Glide.DstBuffer.Address )
-    {
-        for ( FxU32 _i = 0; _i < Glide.WindowTotalPixels; _i++ )
-            Glide.DstBuffer.Address[ _i ] = 0x07FF;
-    }
-
     if ( OpenGL.ColorMask )
     {
         Bits = GL_COLOR_BUFFER_BIT;
@@ -92,11 +85,7 @@ grBufferSwap( int swap_interval )
 
     RenderDrawTriangles( );
 
-    glFlush( );
-
-    {
-        PresentFrame( );
-    }
+    PresentFrame( );
 
 #ifdef OGL_DEBUG
     static float    Temp = 1.0f;

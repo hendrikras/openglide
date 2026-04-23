@@ -332,6 +332,12 @@ void GLExtensions( void )
 {
     GLint NumberOfTMUs;
 
+    // glVertexPointer / glColorPointer / glDrawArrays are core OpenGL 1.1,
+    // always available even when "GL_EXT_vertex_array" is absent from the
+    // extension string. Force-enable to avoid the glBegin/glEnd slow path
+    // which is ~100x slower on Metal-backed OpenGL.
+    InternalConfig.EXT_vertex_array = true;
+
     p_glActiveTextureARB      = NULL;
     p_glMultiTexCoord4fARB    = NULL;
 
