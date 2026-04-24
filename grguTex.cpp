@@ -135,6 +135,16 @@ grTexDownloadMipMap( GrChipID_t tmu,
         return;
     }
 
+    {
+        static int _dn = 0;
+        if ( _dn < 30 )
+        {
+            _dn++;
+            fprintf( stderr, "TexDL #%d: addr=%u fmt=%d lod=%d/%d ar=%d\n",
+                     _dn, startAddress, info->format, info->smallLod, info->largeLod, info->aspectRatio );
+        }
+    }
+
     RenderDrawTriangles( );
 
     GrTexInfo info2;

@@ -158,9 +158,12 @@ grDrawLine( void *v1, void *v2 )
     }
 }
 
+extern int g_triangles_this_frame;  // grguBuffer.cpp — used to detect 3D vs 2D frames
+
 FX_ENTRY void FX_CALL
 grDrawTriangle( void *a, void *b, void *c )
 {
+    g_triangles_this_frame++;
     if ( s_vl_count > 0 ) {
         GrVertex va, vb, vc;
         ExtractGrVertex( &va, a );

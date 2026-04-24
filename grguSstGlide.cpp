@@ -441,11 +441,10 @@ grGetLFBBuffer( void )
 FX_ENTRY void FX_CALL
 grSstWinClose( void )
 {
-#ifdef OGL_DONE
-    GlideMsg( "grSstWinClose()\n" );
-#endif
+    fprintf( stderr, "OpenGLide: grSstWinClose ENTER (WinOpen=%d)\n", (int)OpenGL.WinOpen );
     if ( ! OpenGL.WinOpen )
     {
+        fprintf( stderr, "OpenGLide: grSstWinClose early-return (already closed)\n" );
         return;
     }
 
@@ -504,6 +503,7 @@ grSstWinClose( void )
     delete[] OpenGL.tmpBuf;
 
     FinaliseOpenGLWindow( );
+    fprintf( stderr, "OpenGLide: grSstWinClose EXIT (window destroyed)\n" );
 }
 
 //*************************************************
