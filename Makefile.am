@@ -32,6 +32,7 @@ grguBuffer.cpp \
 grguColorAlpha.cpp \
 GLutil.cpp \
 gsplash.cpp \
+minigl_host.cpp \
 \
 FormatConversion.h \
 glext.h \
