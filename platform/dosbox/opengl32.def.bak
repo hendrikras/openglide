@@ -1,0 +1,87 @@
+; opengl32.def — stdcall export definitions for MiniGL passthrough DLL
+; Generated for MinGW: _FunctionName@NN where NN = total parameter bytes
+
+LIBRARY opengl32
+EXPORTS
+    ; wgl lifecycle
+    _wglCreateContext@4
+    _wglMakeCurrent@8
+    _wglDeleteContext@4
+    _wglSwapBuffers@4
+    _wglGetProcAddress@4
+    _wglShareLists@8
+    _wglCopyContext@12
+    _wglGetCurrentContext@0
+    _wglGetCurrentDC@0
+    _wglUseFontBitmapsA@16
+    _wglUseFontBitmapsW@16
+
+    ; State & buffer
+    _glClear@4
+    _glClearColor@16
+    _glClearDepth@8
+    _glViewport@16
+    _glEnable@4
+    _glDisable@4
+    _glBlendFunc@8
+    _glDepthFunc@4
+    _glDepthMask@4
+    _glAlphaFunc@8
+    _glCullFace@4
+    _glShadeModel@4
+    _glColorMask@16
+    _glScissor@16
+
+    ; Matrix
+    _glMatrixMode@4
+    _glLoadIdentity@0
+    _glPushMatrix@0
+    _glPopMatrix@0
+    _glOrtho@48
+    _glFrustum@48
+    _glTranslatef@12
+    _glRotatef@16
+    _glScalef@12
+    _glLoadMatrixf@4
+    _glMultMatrixf@4
+
+    ; Immediate mode
+    _glBegin@4
+    _glEnd@0
+    _glVertex2f@8
+    _glVertex3f@12
+    _glVertex3fv@4
+    _glTexCoord2f@8
+    _glTexCoord2fv@4
+    _glColor3f@12
+    _glColor4f@16
+    _glColor3ubv@4
+    _glColor4ubv@4
+    _glNormal3f@12
+    _glNormal3fv@4
+
+    ; Textures
+    _glGenTextures@8
+    _glDeleteTextures@8
+    _glBindTexture@8
+    _glTexImage2D@36
+    _glTexSubImage2D@36
+    _glTexParameteri@12
+    _glTexParameterf@12
+    _glTexEnvi@12
+    _glTexEnvf@12
+
+    ; Queries
+    _glGetString@4
+    _glGetIntegerv@8
+    _glGetError@0
+    _glGetFloatv@8
+
+    ; Misc
+    _glFinish@0
+    _glFlush@0
+    _glReadPixels@28
+    _glPolygonMode@8
+    _glPolygonOffset@8
+    _glHint@8
+    _glPixelStorei@8
