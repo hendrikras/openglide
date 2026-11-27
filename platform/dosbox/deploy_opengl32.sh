@@ -3,10 +3,10 @@ set -e
 
 IMG_PATH="$HOME/games/dosbox-x/w98.img"
 MOUNT_VOL="/Volumes/NO NAME"
-DLL_SOURCE="opengl32.dll"
+DLL_SOURCE="minigl32.dll"
 
 echo "=========================================="
-echo " Deploying opengl32.dll to Windows 98 Image"
+echo " Deploying minigl32.dll to Windows 98 Image"
 echo "=========================================="
 
 if [ ! -f "$DLL_SOURCE" ]; then
@@ -20,14 +20,17 @@ if ! hdiutil attach "$IMG_PATH"; then
     exit 1
 fi
 
-echo "[2/3] Copying $DLL_SOURCE..."
-if cp "$DLL_SOURCE" "$MOUNT_VOL/WINDOWS/SYSTEM/opengl32.dll"; then
-    echo "      Copy successful."
-else
-    echo "Error: Failed to copy DLL."
-    hdiutil detach "$MOUNT_VOL" -force
-    exit 1
-fi
+echo "[2/3] Copying files to all OpenGL/MiniGL driver locations..."
+mkdir -p "$MOUNT_VOL/SIERRA/Half-Life/gldrv"
+cp "$DLL_SOURCE" "$MOUNT_VOL/WINDOWS/SYSTEM/minigl32.dll"
+cp "$DLL_SOURCE" "$MOUNT_VOL/WINDOWS/SYSTEM/opengl32.dll"
+cp "$DLL_SOURCE" "$MOUNT_VOL/WINDOWS/SYSTEM/3dfxgl.dll"
+cp "$DLL_SOURCE" "$MOUNT_VOL/SIERRA/Half-Life/opengl32.dll"
+cp "$DLL_SOURCE" "$MOUNT_VOL/SIERRA/Half-Life/minigl32.dll"
+cp "$DLL_SOURCE" "$MOUNT_VOL/SIERRA/Half-Life/3dfxgl.dll"
+cp "$DLL_SOURCE" "$MOUNT_VOL/SIERRA/Half-Life/gldrv/3dfxgl.dll"
+cp "install_minigl.reg" "$MOUNT_VOL/install_minigl.reg"
+echo "      Copy successful to all driver target paths."
 
 echo "[3/3] Unmounting disk image..."
 if hdiutil detach "$MOUNT_VOL"; then

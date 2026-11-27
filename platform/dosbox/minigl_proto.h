@@ -82,6 +82,7 @@ enum {
     MINIGL_glPolygonOffset         = 148, /* void (factor, units : f32)       */
     MINIGL_glHint                  = 149, /* void (target, mode)              */
     MINIGL_glPixelStorei           = 150, /* void (pname, param)              */
+    MINIGL_glDepthRange            = 151, /* void (n, f : f64)                */
 
     MINIGL_CALL_MAX
 };
