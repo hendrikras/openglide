@@ -11,8 +11,8 @@
 
 #include "minigl_proto.h"
 
-/* ---- Trace: write unique ID to port 0x603 with +200 offset for DOSBox-X ---- */
-#define TRACE(id) do { minigl_outp(0x603, (unsigned char)((id) + 200)); } while(0)
+/* ---- Trace: disabled ----------------------------------------------------- */
+#define TRACE(id) ((void)0)
 
 /* ---- Minimal Windows types (avoid <windows.h> dllimport trouble) -------- */
 typedef unsigned int   UINT;
@@ -599,6 +599,10 @@ MINGL_EXPORT void __stdcall glPolygonMode(unsigned int f, unsigned int m)   { AR
 MINGL_EXPORT void __stdcall glPolygonOffset(float f, float u)               { ARGS(); FPARAM(f);FPARAM(u);        TRIGGER(MINIGL_glPolygonOffset); }
 MINGL_EXPORT void __stdcall glHint(unsigned int t, unsigned int m)          { ARGS(); IPARAM(t);IPARAM(m);        TRIGGER(MINIGL_glHint);          }
 MINGL_EXPORT void __stdcall glPixelStorei(unsigned int p, int v)            { ARGS(); IPARAM(p);IPARAM(v);        TRIGGER(MINIGL_glPixelStorei);   }
+MINGL_EXPORT void __stdcall glFogi(unsigned int p, int v)                   { ARGS(); IPARAM(p);IPARAM(v);        TRIGGER(MINIGL_glFogi);          }
+MINGL_EXPORT void __stdcall glFogf(unsigned int p, float v)                 { ARGS(); IPARAM(p);FPARAM(v);        TRIGGER(MINIGL_glFogf);          }
+MINGL_EXPORT void __stdcall glFogfv(unsigned int p, const float *v)         { ARGS(); IPARAM(p);PPARAM(v);        TRIGGER(MINIGL_glFogfv);         }
+MINGL_EXPORT void __stdcall glFogiv(unsigned int p, const int *v)           { ARGS(); IPARAM(p);PPARAM(v);        TRIGGER(MINIGL_glFogiv);         }
 
 MINGL_EXPORT PROC WINAPI wglGetProcAddress(LPCSTR name)
 {
@@ -669,6 +673,10 @@ MINGL_EXPORT PROC WINAPI wglGetProcAddress(LPCSTR name)
     if (minigl_strcmp(name, "glScalef") == 0) return (PROC)glScalef;
     if (minigl_strcmp(name, "glLoadMatrixf") == 0) return (PROC)glLoadMatrixf;
     if (minigl_strcmp(name, "glMultMatrixf") == 0) return (PROC)glMultMatrixf;
+    if (minigl_strcmp(name, "glFogi") == 0) return (PROC)glFogi;
+    if (minigl_strcmp(name, "glFogf") == 0) return (PROC)glFogf;
+    if (minigl_strcmp(name, "glFogfv") == 0) return (PROC)glFogfv;
+    if (minigl_strcmp(name, "glFogiv") == 0) return (PROC)glFogiv;
 
     void *hMod = GetModuleHandleA("opengl32.dll");
     if (!hMod) hMod = GetModuleHandleA("minigl32.dll");

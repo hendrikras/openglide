@@ -87,10 +87,6 @@ MINGL_EXPORT void __stdcall glEvalMesh2(GLenum mode,GLint i1,GLint i2,GLint j1,G
 MINGL_EXPORT void __stdcall glEvalPoint1(GLint i) { }
 MINGL_EXPORT void __stdcall glEvalPoint2(GLint i,GLint j) { }
 MINGL_EXPORT void __stdcall glFeedbackBuffer(GLsizei size,GLenum type,GLfloat *buffer) { }
-MINGL_EXPORT void __stdcall glFogf(GLenum pname,GLfloat param) { }
-MINGL_EXPORT void __stdcall glFogfv(GLenum pname,const GLfloat *params) { }
-MINGL_EXPORT void __stdcall glFogi(GLenum pname,GLint param) { }
-MINGL_EXPORT void __stdcall glFogiv(GLenum pname,const GLint *params) { }
 MINGL_EXPORT void __stdcall glFrontFace(GLenum mode) { }
 MINGL_EXPORT GLuint __stdcall glGenLists(GLsizei range) { return 1; }
 MINGL_EXPORT void __stdcall glGetBooleanv(GLenum pname,GLboolean *params) { }

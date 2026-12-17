@@ -69,7 +69,6 @@ static bool CreateCGLFBO(int w, int h)
     GLint nPix = 0;
     err = CGLChoosePixelFormat(attrs, &pixfmt, &nPix);
     if (err != kCGLNoError || !pixfmt) {
-        fprintf(stderr, "MiniGL: CGLChoosePixelFormat error %d\n", err);
         return false;
     }
 
@@ -77,14 +76,12 @@ static bool CreateCGLFBO(int w, int h)
     err = CGLCreateContext(pixfmt, NULL, &s_cgl_ctx);
     CGLDestroyPixelFormat(pixfmt);
     if (err != kCGLNoError || !s_cgl_ctx) {
-        fprintf(stderr, "MiniGL: CGLCreateContext error %d\n", err);
         return false;
     }
 
     // 3) Set as current
     err = CGLSetCurrentContext(s_cgl_ctx);
     if (err != kCGLNoError) {
-        fprintf(stderr, "MiniGL: CGLSetCurrentContext error %d\n", err);
         return false;
     }
 
@@ -106,18 +103,15 @@ static bool CreateCGLFBO(int w, int h)
     };
     err = CGLChoosePixelFormat(legacy_attrs, &pixfmt, &nPix);
     if (err != kCGLNoError || !pixfmt) {
-        fprintf(stderr, "MiniGL: legacy CGLChoosePixelFormat error %d\n", err);
         return false;
     }
     err = CGLCreateContext(pixfmt, NULL, &s_cgl_ctx);
     CGLDestroyPixelFormat(pixfmt);
     if (err != kCGLNoError || !s_cgl_ctx) {
-        fprintf(stderr, "MiniGL: legacy CGLCreateContext error %d\n", err);
         return false;
     }
     err = CGLSetCurrentContext(s_cgl_ctx);
     if (err != kCGLNoError) {
-        fprintf(stderr, "MiniGL: legacy CGLSetCurrentContext error %d\n", err);
         return false;
     }
 
@@ -138,7 +132,6 @@ static bool CreateCGLFBO(int w, int h)
 
     GLenum status = glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT);
     if (status != GL_FRAMEBUFFER_COMPLETE_EXT) {
-        fprintf(stderr, "MiniGL: FBO incomplete status=0x%x\n", status);
         return false;
     }
 
@@ -146,7 +139,6 @@ static bool CreateCGLFBO(int w, int h)
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    fprintf(stderr, "MiniGL: CGL+FBO context ready (%dx%d)\n", w, h);
     return true;
 }
 
@@ -176,10 +168,7 @@ extern "C" FxU32 minigl_wglCreateContext( void )
 
 extern "C" void* minigl_wglGetProcAddress( const char *name )
 {
-    void *p = get_proc( name );
-    if ( p )
-        fprintf( stderr, "MiniGL: wglGetProcAddress(\"%s\") -> %p\n", name, p );
-    return p;
+    return get_proc( name );
 }
 
 extern "C" int minigl_wglMakeCurrent( FxU32 hglrc )
@@ -188,7 +177,6 @@ extern "C" int minigl_wglMakeCurrent( FxU32 hglrc )
     {
         if ( ! CreateCGLFBO( 640, 480 ) )
         {
-            fprintf( stderr, "MiniGL: CGL context creation FAILED\n" );
             return 0;
         }
         s_minigl_active = true;
@@ -376,6 +364,10 @@ extern "C" void minigl_glUnlockArraysEXT( void ) {
 extern "C" void minigl_glBlendEquation( FxU32 mode ) {
     glBlendEquation( mode );
 }
+extern "C" void minigl_glFogi( FxU32 p, int v )              { glFogi( p, v ); }
+extern "C" void minigl_glFogf( FxU32 p, float v )            { glFogf( p, v ); }
+extern "C" void minigl_glFogfv( FxU32 p, const float *v )    { glFogfv( p, v ); }
+extern "C" void minigl_glFogiv( FxU32 p, const int *v )      { glFogiv( p, v ); }
 
 extern "C" void* minigl_get_host_context(void)
 {

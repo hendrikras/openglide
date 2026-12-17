@@ -74,6 +74,10 @@ enum {
     MINIGL_glGetIntegerv           = 129, /* void (pname, ptr out)            */
     MINIGL_glGetError              = 130, /* GLenum ()                        */
     MINIGL_glGetFloatv             = 131, /* void (pname, ptr out)            */
+    MINIGL_glFogi                  = 138, /* void (pname, param)              */
+    MINIGL_glFogf                  = 139, /* void (pname, param : f32)        */
+    MINIGL_glFogfv                 = 140, /* void (pname, ptr params)         */
+    MINIGL_glFogiv                 = 141, /* void (pname, ptr params)         */
 
     MINIGL_glFinish                = 144, /* void ()                          */
     MINIGL_glFlush                 = 145, /* void ()                          */
